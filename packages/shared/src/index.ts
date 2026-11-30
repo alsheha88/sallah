@@ -1,1 +1,3 @@
-import { userSchema } from "./schema/user.js";
+export { userSchema } from "./schema/user.js";
+
+

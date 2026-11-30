@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Member {
+  id                  String         @id @default(uuid())
+  name                String
+  role                Role
+  deviceKeyHash       String         @unique
+  createdAt           DateTime       @default(now())
+  lastSeenAt          DateTime       @default(now())
+  household           Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  householdId         String
+  pushTokens          PushToken[]
+  catalogItemsCreated CatalogItem[]  @relation("CatalogsCreatedBy")
+  itemAdded           ListItem[]     @relation("ItemsAddedBy")
+  itemHandled         ListItem[]     @relation("ItemsHandledBy")
+  listCreated         ShoppingList[] @relation("ListsCreatedBy")
+  listClosed          ShoppingList[] @relation("ListsClosedBy")
+}
+
+model Household {
+  id            String         @id @default(uuid())
+  joinCode      String         @unique
+  name          String
+  members       Member[]
+  catalogItems  CatalogItem[]
+  shoppingLists ShoppingList[]
+}
+
+enum Role {
+  OWNER
+  HELPER
+  SHOPPER
+}
+
+model CatalogItem {
+  id          String     @id @default(uuid())
+  name        String
+  imageUrl    String?
+  createdById String?
+  createdBy   Member?    @relation("CatalogsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  isDefault   Boolean    @default(false)
+  archived    Boolean    @default(false)
+  category    Category
+  household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  householdId String
+  listItems   ListItem[]
+
+  @@unique([householdId, name])
+}
+
+enum Category {
+  VEGETABLES
+  FRUIT
+  DAIRY
+  MEAT
+  BAKERY
+  PANTRY
+  DRINKS
+  CLEANING
+  LAUNDRY
+  DISPOSABLES
+  OTHER
+}
+
+model ShoppingList {
+  id          String     @id @default(uuid())
+  status      ListStatus @default(OPEN)
+  closedAt    DateTime?
+  createdBy   Member?    @relation("ListsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+  closedById  String?
+  closedBy    Member?    @relation("ListsClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  householdId String
+  listItem    ListItem[]
+}
+
+enum ListStatus {
+  OPEN
+  DONE
+}
+
+model ListItem {
+  id            String       @id @default(uuid())
+  quantity      String
+  status        ItemStatus   @default(NEEDED)
+  addedBy       Member?      @relation("ItemsAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+  addedById     String?
+  handledBy     Member?      @relation("ItemsHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+  handledById   String?
+  handledAt     DateTime?
+  note          String?
+  listId        String
+  catalogItemId String
+  catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: NoAction)
+  list          ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, catalogItemId])
+}
+
+enum ItemStatus {
+  NEEDED
+  TAKEN
+  UNAVAILABLE
+}
+
+model PushToken {
+  id       String @id @default(uuid())
+  token    String @unique
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
