@@ -18,3 +18,4 @@ export const validate = (schema: z.ZodType) => {
 
 	return middleware;
 };
+

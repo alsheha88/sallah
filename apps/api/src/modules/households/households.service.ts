@@ -83,15 +83,29 @@ export const joinHouseholdService = async (data: JoinHouseholdData) => {
 
 export const getMeService = async (member: CurrentMember) => {
 	const household = await prisma.household.findUnique({
-		where: { id: member.householdId }, select: {
+		where: { id: member.householdId },
+		select: {
 			id: true,
 			name: true,
 			joinCode: member.role === "OWNER",
-
 		},
 	});
 	if (!household)
 		throw new NotFoundError("Household with this id doesn't exist");
 
 	return { member, household };
+};
+
+export const regenerateJoinCodeService = async (member: CurrentMember) => {
+	const joinCode = await findAvailableJoinCode();
+
+	const updatedHousehold = await prisma.household.update({
+		where: { id: member.householdId },
+		data: {
+			joinCode,
+		},
+		select: { id: true, name: true, joinCode: true },
+	});
+
+	return updatedHousehold;
 };

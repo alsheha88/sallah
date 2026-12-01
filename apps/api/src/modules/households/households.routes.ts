@@ -10,11 +10,19 @@ import {
 	createHouseholdController,
 	joinHouseholdController,
 	meController,
+	regenerateJoinCodeController,
 } from "./households.controller";
+import { requireRole } from "../../middleware/requireRole";
 
 const router = Router();
 
 router.post("/", validate(createHouseholdSchema), createHouseholdController);
 router.post("/join", validate(joinHouseholdSchema), joinHouseholdController);
-router.get("/me", requireDevice, meController)
+router.post(
+	"/join-code",
+	requireDevice,
+	requireRole("OWNER"),
+	regenerateJoinCodeController,
+);
+router.get("/me", requireDevice, meController);
 export default router;

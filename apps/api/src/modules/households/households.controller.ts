@@ -10,6 +10,7 @@ import {
 	createHouseholdService,
 	getMeService,
 	joinHouseholdService,
+	regenerateJoinCodeService,
 } from "./households.service";
 import { getMember } from "../../middleware/requireDevice";
 
@@ -35,6 +36,16 @@ export const joinHouseholdController: RequestHandler<
 export const meController: RequestHandler = async (req, res) => {
 	const member = getMember(req);
 	const result = await getMeService(member);
+
+	res.status(200).json(result);
+};
+
+export const regenerateJoinCodeController: RequestHandler = async (
+	req,
+	res,
+) => {
+	const member = getMember(req);
+	const result = await regenerateJoinCodeService(member);
 
 	res.status(200).json(result);
 };
