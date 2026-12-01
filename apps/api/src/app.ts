@@ -12,6 +12,7 @@ import { NotFoundError } from "./errors/AppErrors";
 import householdRouter from "./modules/households/households.routes";
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(pinoHttp({ logger }));
 app.use(express.json());
 

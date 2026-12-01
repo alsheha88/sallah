@@ -13,11 +13,17 @@ import {
 	regenerateJoinCodeController,
 } from "./households.controller";
 import { requireRole } from "../../middleware/requireRole";
+import { joinLimiter } from "../../middleware/rateLimit";
 
 const router = Router();
 
 router.post("/", validate(createHouseholdSchema), createHouseholdController);
-router.post("/join", validate(joinHouseholdSchema), joinHouseholdController);
+router.post(
+	"/join",
+	joinLimiter,
+	validate(joinHouseholdSchema),
+	joinHouseholdController,
+);
 router.post(
 	"/join-code",
 	requireDevice,

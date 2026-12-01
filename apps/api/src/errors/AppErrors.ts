@@ -39,3 +39,8 @@ export class ValidationError extends AppError {
 		this.details = details;
 	}
 }
+
+export class TooManyRequests extends AppError {
+	statusCode: number = 429;
+	code: string = "TOO_MANY_REQUESTS";
+}
