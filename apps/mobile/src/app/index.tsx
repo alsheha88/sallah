@@ -1,22 +1,11 @@
-import { Text, View, StyleSheet } from "react-native";
+import AppText from "@/components/AppText";
+import { Text, View } from "react-native";
 
-const userData = {
-	name: "Abdulaziz",
-	email: "test@test.com",
-};
+
 export default function Index() {
-
 	return (
-		<View style={styles.container}>
-			
+		<View className="flex-1 bg-app items-center justify-center">
+			<AppText className="text-content-tertiary" variant="body-m">Hello</AppText>
 		</View>
 	);
 }
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-});
