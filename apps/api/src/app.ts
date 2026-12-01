@@ -1,18 +1,26 @@
+// Packages
 import express from "express";
+import { pinoHttp } from "pino-http";
+// Library
 import { prisma } from "./lib/prisma";
 import { logger } from "./lib/logger";
-import { pinoHttp } from "pino-http";
+// Middleware
 import { errorHandler } from "./middleware/errorHandler";
+// Error Handler
 import { NotFoundError } from "./errors/AppErrors";
+// Routers
+import householdRouter from "./modules/households/households.routes";
 
 const app = express();
 app.use(pinoHttp({ logger }));
 app.use(express.json());
 
-app.get("/health", async (_req, res, next) => {
+app.get("/health", async (_req, res) => {
 	const householdCount = await prisma.household.count();
 	res.json({ count: householdCount, status: "OK" });
 });
+
+app.use("/households", householdRouter);
 app.use((_req, _res, next) => {
 	next(new NotFoundError("Route not found"));
 });

@@ -1,1 +1,1 @@
-export { userSchema } from "./schema/user.js";
+export * from "./schema/householdSchema";
