@@ -1,6 +1,6 @@
 import { prisma } from "../../lib/prisma";
 // Types
-import type { CreateHouseholdData, JoinHouseholdData } from "@sallah/shared";
+import type { CreateHouseholdData, JoinHouseholdData } from "@machlah/shared";
 // Helpers
 import { generateDeviceKey } from "../../lib/deviceKey";
 import { generateJoinCode } from "../../lib/joinCode";

@@ -2,7 +2,7 @@
 import {
 	type CreateHouseholdData,
 	type JoinHouseholdData,
-} from "@sallah/shared";
+} from "@machlah/shared";
 // Types
 import type { RequestHandler } from "express";
 // Services

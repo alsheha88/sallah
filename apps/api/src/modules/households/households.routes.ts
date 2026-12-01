@@ -1,7 +1,7 @@
 // Packages
 import { Router } from "express";
 // Schema
-import { createHouseholdSchema, joinHouseholdSchema } from "@sallah/shared";
+import { createHouseholdSchema, joinHouseholdSchema } from "@machlah/shared";
 // Middleware
 import { validate } from "../../middleware/validate";
 import { requireDevice } from "../../middleware/requireDevice";
