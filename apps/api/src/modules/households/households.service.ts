@@ -1,15 +1,18 @@
 import { prisma } from "../../lib/prisma";
 // Types
-import type { CreateHouseholdData } from "@sallah/shared";
+import type { CreateHouseholdData, JoinHouseholdData } from "@sallah/shared";
 // Helpers
 import { generateDeviceKey } from "../../lib/deviceKey";
 import { generateJoinCode } from "../../lib/joinCode";
 // Constants
 import { defaultCatalog } from "../catalog/defaultCatalog";
+// Error Handlers
+import { NotFoundError } from "../../errors/AppErrors";
+import type { CurrentMember } from "../../types/express";
 
 export const createHouseholdService = async (data: CreateHouseholdData) => {
 	const deviceKey = generateDeviceKey();
-    const joinCode = await findAvailableJoinCode()
+	const joinCode = await findAvailableJoinCode();
 
 	const result = await prisma.$transaction(async (tx) => {
 		const household = await tx.household.create({
@@ -54,5 +57,41 @@ const findAvailableJoinCode = async () => {
 			return joinCode;
 		}
 	}
-    throw new Error("Could not generate a unique join code");
+	throw new Error("Could not generate a unique join code");
+};
+
+export const joinHouseholdService = async (data: JoinHouseholdData) => {
+	const household = await prisma.household.findUnique({
+		where: { joinCode: data.joinCode },
+		select: { id: true, name: true },
+	});
+	if (!household) throw new NotFoundError("No household found with this code");
+	const deviceKey = generateDeviceKey();
+
+	const member = await prisma.member.create({
+		data: {
+			name: data.memberName,
+			householdId: household.id,
+			role: data.role,
+			deviceKeyHash: deviceKey.hash,
+		},
+		select: { id: true, name: true, role: true },
+	});
+
+	return { household, member, deviceKey: deviceKey.key };
+};
+
+export const getMeService = async (member: CurrentMember) => {
+	const household = await prisma.household.findUnique({
+		where: { id: member.householdId }, select: {
+			id: true,
+			name: true,
+			joinCode: member.role === "OWNER",
+
+		},
+	});
+	if (!household)
+		throw new NotFoundError("Household with this id doesn't exist");
+
+	return { member, household };
 };

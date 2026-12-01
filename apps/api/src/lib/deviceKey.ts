@@ -7,6 +7,6 @@ export const generateDeviceKey = () => {
 	return { key, hash };
 };
 
-const hashDeviceKey = (key: string) => {
+export const hashDeviceKey = (key: string) => {
 	return createHash("sha256").update(key).digest("hex");
 };

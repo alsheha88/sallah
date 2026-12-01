@@ -1,9 +1,17 @@
 // Schema
-import { type CreateHouseholdData } from "@sallah/shared";
+import {
+	type CreateHouseholdData,
+	type JoinHouseholdData,
+} from "@sallah/shared";
 // Types
 import type { RequestHandler } from "express";
 // Services
-import { createHouseholdService } from "./households.service";
+import {
+	createHouseholdService,
+	getMeService,
+	joinHouseholdService,
+} from "./households.service";
+import { getMember } from "../../middleware/requireDevice";
 
 export const createHouseholdController: RequestHandler<
 	{},
@@ -13,4 +21,20 @@ export const createHouseholdController: RequestHandler<
 	const result = await createHouseholdService(req.body);
 
 	res.status(201).json(result);
+};
+export const joinHouseholdController: RequestHandler<
+	{},
+	unknown,
+	JoinHouseholdData
+> = async (req, res) => {
+	const result = await joinHouseholdService(req.body);
+
+	res.status(201).json(result);
+};
+
+export const meController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	const result = await getMeService(member);
+
+	res.status(200).json(result);
 };

@@ -5,12 +5,27 @@ export const createHouseholdSchema = z.object({
 		.string()
 		.trim()
 		.min(1, "Household name is required")
-		.max(40, "name cannot be more than 40 characters"),
+		.max(40, "Name cannot be more than 40 characters"),
 	ownerName: z
 		.string()
 		.trim()
 		.min(1, "Your name is required")
-		.max(40, "name cannot be more than 40 characters"),
+		.max(40, "Name cannot be more than 40 characters"),
+});
+
+export const joinHouseholdSchema = z.object({
+	joinCode: z
+		.string()
+		.trim()
+		.length(6, "The code has 6 characters")
+		.toUpperCase(),
+	memberName: z
+		.string()
+		.trim()
+		.min(1, "Your name is required")
+		.max(40, "Name cannot be more than 40 characters"),
+	role: z.enum(["HELPER", "SHOPPER"]),
 });
 
 export type CreateHouseholdData = z.infer<typeof createHouseholdSchema>;
+export type JoinHouseholdData = z.infer<typeof joinHouseholdSchema>;
