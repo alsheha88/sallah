@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { type TextProps, Text } from "react-native";
 
-type TextVariant =
+export type TextVariant =
 	| "display"
 	| "title-l"
 	| "title-m"
