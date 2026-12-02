@@ -67,7 +67,7 @@ export default function Button({
 				className={cn(labelMap[variant], isLoading && "opacity-0")}>
 				{label}
 			</AppText>
-			{isLoading && <ActivityIndicator className="absolute" />}
+			{isLoading && <ActivityIndicator className={cn("absolute", labelMap[variant])} />}
 		</Pressable>
 	);
 }
