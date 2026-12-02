@@ -10,10 +10,10 @@ type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 type ButtonSize = "large" | "medium";
 
 const containerMap: Record<ButtonVariant, string> = {
-	primary: "bg-brand-primary",
-	secondary: "bg-surface border border-line-default",
-	danger: "bg-status-danger-bg",
-	ghost: "bg-transparent",
+	primary: "bg-brand-primary active:bg-brand-primary-pressed",
+	secondary: "bg-surface border border-line-default active:bg-hover",
+	danger: "bg-status-danger-bg active:opacity-80",
+	ghost: "bg-transparent active:bg-hover",
 };
 
 const labelMap: Record<ButtonVariant, string> = {
