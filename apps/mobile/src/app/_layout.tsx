@@ -11,6 +11,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { View, useColorScheme } from "react-native";
+import { vars } from "nativewind";
+import { colors } from "@/theme/colors";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,6 +24,7 @@ export default function RootLayout() {
 		Figtree_600SemiBold,
 		Figtree_700Bold,
 	});
+	const scheme = useColorScheme() ?? "dark";
 
 	useEffect(() => {
 		if (loaded || error) {
@@ -31,7 +35,9 @@ export default function RootLayout() {
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<Stack screenOptions={{ headerShown: false }} />
+			<View className="flex-1" style={vars(colors[scheme])}>
+				<Stack screenOptions={{ headerShown: false }} />
+			</View>
 		</QueryClientProvider>
-	)
+	);
 }

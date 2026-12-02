@@ -2,6 +2,7 @@ import { TextInput, View } from "react-native";
 import { type ComponentProps } from "react";
 import AppText from "./AppText";
 import { cn } from "@/lib/cn";
+import { useToken } from "@/theme/useToken";
 
 type TextFieldProps = ComponentProps<typeof TextInput> & {
 	label: string;
@@ -15,6 +16,7 @@ export default function TextField({
 	className,
 	...rest
 }: TextFieldProps) {
+	const selection = useToken("--brand-primary");
 	return (
 		<View className={cn("gap-1", className)}>
 			<AppText variant="label-m" className="text-content-secondary">
@@ -27,6 +29,7 @@ export default function TextField({
 					error && "border-status-danger focus:border-status-danger",
 				)}
 				placeholderClassName="text-content-tertiary"
+				selectionColor={selection}
 			/>
 			{error && (
 				<AppText className="text-status-danger-fg" variant="caption">
