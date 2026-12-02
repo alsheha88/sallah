@@ -9,6 +9,8 @@ import {
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,5 +29,9 @@ export default function RootLayout() {
 	}, [loaded, error]);
 	if (!loaded && !error) return null;
 
-	return <Stack screenOptions={{ headerShown: false }} />;
+	return (
+		<QueryClientProvider client={queryClient}>
+			<Stack screenOptions={{ headerShown: false }} />
+		</QueryClientProvider>
+	)
 }
