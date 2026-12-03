@@ -10,6 +10,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import { NotFoundError } from "./errors/AppErrors";
 // Routers
 import householdRouter from "./modules/households/households.routes";
+import listsRouter from "./modules/lists/list.routes";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -22,6 +23,7 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/households", householdRouter);
+app.use("/lists", listsRouter);
 app.use((_req, _res, next) => {
 	next(new NotFoundError("Route not found"));
 });
