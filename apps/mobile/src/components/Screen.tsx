@@ -23,12 +23,12 @@ export default function Screen({
 				behavior={Platform.OS === "ios" ? "padding" : undefined}>
 				{scroll ? (
 					<ScrollView
-						contentContainerClassName={cn("grow px-4", className)}
+						contentContainerClassName={cn("grow", className)}
 						keyboardShouldPersistTaps="handled">
 						{children}
 					</ScrollView>
 				) : (
-					<View className={cn("flex-1 px-4", className)}>{children}</View>
+					<View className={cn("flex-1", className)}>{children}</View>
 				)}
 			</KeyboardAvoidingView>
 		</SafeAreaView>
