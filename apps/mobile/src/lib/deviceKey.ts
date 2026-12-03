@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-const DEVICE_KEY_STORAGE = "machlah.deviceKey";
+export const DEVICE_KEY_STORAGE = "machlah.deviceKey";
 
 export const getDeviceKey = async (): Promise<string | null> => {
 	const result = await SecureStore.getItemAsync(DEVICE_KEY_STORAGE);

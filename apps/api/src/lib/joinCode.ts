@@ -1,4 +1,4 @@
-import { randomInt, randomBytes, createHash } from "node:crypto";
+import { randomInt } from "node:crypto";
 
 export const generateJoinCode = () => {
 	const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

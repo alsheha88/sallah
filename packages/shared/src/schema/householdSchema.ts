@@ -29,3 +29,18 @@ export const joinHouseholdSchema = z.object({
 
 export type CreateHouseholdData = z.infer<typeof createHouseholdSchema>;
 export type JoinHouseholdData = z.infer<typeof joinHouseholdSchema>;
+
+export type CreateHouseholdResponse = {
+	household: {
+		id: string;
+		joinCode: string;
+		name: string;
+	};
+	owner: {
+		id: string;
+		name: string;
+		role: "OWNER";
+		householdId: string;
+	};
+	deviceKey: string;
+};
