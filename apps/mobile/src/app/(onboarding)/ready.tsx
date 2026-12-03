@@ -2,11 +2,19 @@ import AppText from "@/components/AppText";
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 import Screen from "@/components/Screen";
+import { useMe } from "@/hooks/useMe";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { View, Share } from "react-native";
 
 export default function Ready() {
+	const { data } = useMe();
 	const router = useRouter();
+	const shareCode = () => {
+		if (!data?.household.joinCode) return;
+		Share.share({
+			message: `Join our household on Machlah using this code ${data.household.joinCode}`,
+		});
+	};
 	return (
 		<Screen scroll className="px-6 py-8 justify-center">
 			<View className="gap-6">
@@ -18,16 +26,23 @@ export default function Ready() {
 						the app.
 					</AppText>
 				</View>
-				<View className="bg-sunken py-6 gap-1 rounded-lg">
-					<AppText variant="label-m" className="text-content-secondary">Household code</AppText>
-					<AppText variant="display">Code</AppText>
-
+				<View className="items-center justify-center bg-sunken py-6 gap-1 rounded-lg">
+					<AppText variant="label-m" className="text-content-secondary">
+						Household code
+					</AppText>
+					<AppText variant="display">
+						{data?.household.joinCode ?? "——"}
+					</AppText>
 				</View>
-				<Button label={"Share code"} />
+				<Button
+					label={"Share code"}
+					onPress={shareCode}
+					disabled={!data?.household.joinCode}
+				/>
 				<Button
 					variant="secondary"
 					label={"Go to the list"}
-					onPress={() => router.push("/list")}
+					onPress={() => router.replace("/list")}
 				/>
 				<AppText
 					className="text-center text-content-tertiary"

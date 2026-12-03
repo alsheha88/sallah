@@ -44,3 +44,18 @@ export type CreateHouseholdResponse = {
 	};
 	deviceKey: string;
 };
+
+export type MeResponse = {
+	member: {
+		role: "OWNER" | "HELPER" | "SHOPPER";
+		name: string;
+		id: string;
+		lastSeenAt: string;
+		householdId: string;
+	};
+	household: {
+		joinCode?: string;
+		id: string;
+		name: string;
+	};
+};
