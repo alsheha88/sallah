@@ -4,8 +4,19 @@ import Logo from "@/components/Logo";
 import Screen from "@/components/Screen";
 import TextField from "@/components/TextField";
 import { View } from "react-native";
+import { useForm, Controller } from "react-hook-form";
+import { createHouseholdSchema, CreateHouseholdData } from "@machlah/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function Create() {
+	const {
+		handleSubmit,
+		control,
+		formState: { errors },
+	} = useForm<CreateHouseholdData>({
+		resolver: zodResolver(createHouseholdSchema),
+	});
+	const onSubmit = (data: CreateHouseholdData) => console.log(data);
 	return (
 		<Screen scroll className="px-6 py-8 justify-center">
 			<View className="gap-6">
@@ -16,9 +27,38 @@ export default function Create() {
 						You'll get a code to share with your helper and driver.
 					</AppText>
 				</View>
-				<TextField label={"Household name"} />
-				<TextField label={"Your name"} />
-				<Button label={"Create household"} />
+				<Controller
+					name={"householdName"}
+					control={control}
+					render={({ field }) => (
+						<TextField
+							value={field.value}
+							onChangeText={field.onChange}
+							label={"Household name"}
+							error={errors.householdName?.message}
+							ref={field.ref}
+							onBlur={field.onBlur}
+						/>
+					)}
+				/>
+				<Controller
+					name={"ownerName"}
+					control={control}
+					render={({ field }) => (
+						<TextField
+							value={field.value}
+							onChangeText={field.onChange}
+							label={"Your name"}
+							error={errors.ownerName?.message}
+							ref={field.ref}
+							onBlur={field.onBlur}
+						/>
+					)}
+				/>
+				<Button
+					label={"Create household"}
+					onPress={() => handleSubmit(onSubmit)}
+				/>
 				<AppText
 					className="text-center text-content-tertiary"
 					variant="caption">
