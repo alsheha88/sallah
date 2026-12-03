@@ -1,7 +1,18 @@
+import { getDeviceKey } from "@/lib/deviceKey";
 import { Redirect } from "expo-router";
+import { useEffect, useState } from "react";
 
 export default function Index() {
-	const hasDeviceKey = false;
+	const [hasKey, setHasKey] = useState<boolean | null>(null);
 
-	return hasDeviceKey ? <Redirect href={"/list"} /> : <Redirect href="/welcome" />;
+	useEffect(() => {
+		const fetchKey = async () => {
+			const key = await getDeviceKey();
+			setHasKey(!!key);
+		};
+
+		fetchKey();
+	}, []);
+	if (hasKey === null) return null;
+	return hasKey ? <Redirect href={"/list"} /> : <Redirect href="/welcome" />;
 }
