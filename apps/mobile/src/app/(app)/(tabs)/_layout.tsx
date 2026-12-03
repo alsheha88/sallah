@@ -3,7 +3,7 @@ import { Tabs } from "expo-router";
 import { ShoppingCart, List, Star, Home } from "lucide-react-native";
 export default function TabsLayout() {
 	const active = useToken("--brand-primary");
-	const inactive = useToken("--brand-primary");
+	const inactive = useToken("--text-tertiary");
 	const backgroundColor = useToken("--bg-surface");
 	const borderTopColor = useToken("--border-subtle");
 	return (
@@ -12,10 +12,7 @@ export default function TabsLayout() {
 				headerShown: false,
 				tabBarActiveTintColor: active,
 				tabBarInactiveTintColor: inactive,
-				tabBarStyle: {
-					backgroundColor,
-					borderTopColor,
-				},
+				tabBarStyle: { backgroundColor, borderTopColor },
 			}}>
 			<Tabs.Screen
 				name="list"
