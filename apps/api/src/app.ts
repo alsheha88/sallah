@@ -11,6 +11,7 @@ import { NotFoundError } from "./errors/AppErrors";
 // Routers
 import householdRouter from "./modules/households/households.routes";
 import listsRouter from "./modules/lists/list.routes";
+import catalogRouter from "./modules/catalog/catalog.routes"
 
 const app = express();
 app.set("trust proxy", 1);
@@ -24,6 +25,7 @@ app.get("/health", async (_req, res) => {
 
 app.use("/households", householdRouter);
 app.use("/lists", listsRouter);
+app.use("/catalog", catalogRouter);
 app.use((_req, _res, next) => {
 	next(new NotFoundError("Route not found"));
 });
