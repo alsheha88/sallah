@@ -1,17 +1,27 @@
 import AppText from "@/components/AppText";
 import EmptyState from "@/components/EmptyState";
+import ListItem from "@/components/ListItem";
 import Screen from "@/components/Screen";
+import { CATEGORY_LABELS } from "@/constants/categories";
+import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentList } from "@/hooks/useCurrentList";
 import { useToken } from "@/theme/useToken";
-import { Camera, Plus, ShoppingBasket } from "lucide-react-native";
+import { Camera, Plus, ShoppingBasket, ImageIcon } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Pressable, TextInput, View } from "react-native";
+import { FlatList, Pressable, TextInput, View, Image } from "react-native";
 
 export default function List() {
 	const [text, setText] = useState("");
 	const color = useToken("--text-secondary");
 	const selectionColor = useToken("--brand-primary");
+	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
+	const query = text.trim().toLowerCase();
+
+	const suggestions =
+		catalog?.items
+			.filter((item) => item.name.toLowerCase().includes(query))
+			.slice(0, 6) ?? [];
 	return (
 		<Screen edges={["top"]}>
 			<FlatList
@@ -29,14 +39,24 @@ export default function List() {
 				keyExtractor={(item) => item.id}
 				renderItem={({ item }) => <AppText>{item.catalogItem.name}</AppText>}
 			/>
+			{query !== "" &&
+				suggestions.length > 0 &&
+				suggestions.map((item) => (
+					<ListItem
+						item={item}
+						color={color}
+						selectionColor={selectionColor}
+						setText={setText}
+					/>
+				))}
 			<View className="py-2 px-4">
-				<View className="flex-row gap-2 px-4 h-[52px] bg-surface-raised border border-line-default rounded-[20px]">
-					<Pressable
+				<View className="flex-row gap-2 px-4 h-[52px] bg-surface-raised border border-line-default rounded-[20px] ">
+					<View
 						className="items-center justify-center"
 						accessibilityRole="button"
 						accessibilityLabel="Add item">
 						<Plus color={color} />
-					</Pressable>
+					</View>
 					<TextInput
 						className="flex-1 font-figtree text-[17px] text-content-primary"
 						placeholderClassName="text-content-tertiary"
