@@ -1,5 +1,7 @@
+import type { AddListItemData } from "@machlah/shared";
 import { prisma } from "../../lib/prisma";
 import type { CurrentMember } from "../../types/express";
+import { NotFoundError } from "../../errors/AppErrors";
 
 export const getCurrentListService = async (member: CurrentMember) => {
 	return await prisma.shoppingList.findFirst({
@@ -26,5 +28,40 @@ export const getCurrentListService = async (member: CurrentMember) => {
 				orderBy: { createdAt: "asc" },
 			},
 		},
+	});
+};
+
+export const addListItemService = async (
+	member: CurrentMember,
+	data: AddListItemData,
+) => {
+	const catalogItem = await prisma.catalogItem.findUnique({
+		where: {
+			id: data.catalogItemId,
+			householdId: member.householdId,
+			archived: false,
+		},
+	});
+	if (!catalogItem) throw new NotFoundError("Catalog item not found");
+	return await prisma.$transaction(async (tx) => {
+		let list = await tx.shoppingList.findFirst({
+			where: { householdId: member.householdId, status: "OPEN" },
+		});
+		if (!list) {
+			list = await tx.shoppingList.create({
+				data: { createdById: member.id, householdId: member.householdId },
+			});
+		}
+		const listItem = await tx.listItem.create({
+			data: {
+				listId: list.id,
+				catalogItemId: data.catalogItemId,
+				quantity: data.quantity,
+				addedById: member.id,
+				note: data.note || null,
+			},
+		});
+
+		return listItem;
 	});
 };

@@ -1,3 +1,5 @@
+import z from "zod";
+
 export type CurrentListResponse = {
 	list: CurrentList | null;
 };
@@ -23,3 +25,19 @@ export type CurrentList = {
 		};
 	}[];
 };
+
+export const addListItemSchema = z.object({
+	catalogItemId: z.uuid(),
+	quantity: z
+		.string()
+		.trim()
+		.min(1, "This field is required")
+		.max(20, "Exceeded the limit of 20 characters"),
+	note: z
+		.string()
+		.trim()
+		.max(200, "Exceeded the limit of 200 characters")
+		.optional(),
+});
+
+export type AddListItemData = z.infer<typeof addListItemSchema>;
