@@ -29,7 +29,7 @@ export type CurrentList = {
 	}[];
 };
 export type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
-export type AddListItemResponse = {
+export type ListItemResponse = {
 	listItem: ListItem;
 };
 

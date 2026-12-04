@@ -9,7 +9,7 @@ import { useState } from "react";
 import { FlatList } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiFetch } from "@/lib/api";
-import { AddListItemData, AddListItemResponse } from "@machlah/shared";
+import { AddListItemData, ListItemResponse } from "@machlah/shared";
 import Composer from "@/components/Composer";
 import ListItemRow from "@/components/ListItemRow";
 
@@ -20,7 +20,7 @@ export default function List() {
 	const queryClient = useQueryClient();
 	const { mutate, error } = useMutation({
 		mutationFn: (body: AddListItemData) =>
-			apiFetch<AddListItemResponse>("/lists/current/items", {
+			apiFetch<ListItemResponse>("/lists/current/items", {
 				method: "POST",
 				body,
 			}),
