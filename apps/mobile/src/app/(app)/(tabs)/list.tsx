@@ -4,18 +4,17 @@ import SuggestionRow from "@/components/SuggestionRow";
 import Screen from "@/components/Screen";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentList } from "@/hooks/useCurrentList";
-import { useToken } from "@/theme/useToken";
-import { Camera, Plus, ShoppingBasket } from "lucide-react-native";
+import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Pressable, TextInput, View } from "react-native";
+import { FlatList } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiFetch } from "@/lib/api";
 import { AddListItemData, AddListItemResponse } from "@machlah/shared";
+import Composer from "@/components/Composer";
+import ListItemRow from "@/components/ListItemRow";
 
 export default function List() {
 	const [text, setText] = useState("");
-	const color = useToken("--text-secondary");
-	const selectionColor = useToken("--brand-primary");
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
 	const queryClient = useQueryClient();
@@ -50,7 +49,7 @@ export default function List() {
 					/>
 				}
 				keyExtractor={(item) => item.id}
-				renderItem={({ item }) => <AppText>{item.catalogItem.name}</AppText>}
+				renderItem={({ item }) => <ListItemRow listItem={item} />}
 			/>
 			{query !== "" &&
 				suggestions.length > 0 &&
@@ -58,7 +57,7 @@ export default function List() {
 					<SuggestionRow
 						item={item}
 						onSelect={(item) => {
-							mutate({ catalogItemId: item.id, quantity: "1" });
+							mutate({ catalogItemId: item.id, quantity: 1 });
 							setText("");
 						}}
 						key={item.id}
@@ -74,32 +73,7 @@ export default function List() {
 						{error?.message}
 					</AppText>
 				))}
-			<View className="py-2 px-4">
-				<View className="flex-row gap-2 px-4 h-[52px] bg-surface-raised border border-line-default rounded-[20px] ">
-					<View
-						className="items-center justify-center"
-						accessibilityRole="button"
-						accessibilityLabel="Add item">
-						<Plus color={color} />
-					</View>
-					<TextInput
-						className="flex-1 font-figtree text-[17px] text-content-primary"
-						placeholderClassName="text-content-tertiary"
-						selectionColor={selectionColor}
-						placeholder="Add an item…"
-						returnKeyType="done"
-						autoCorrect={false}
-						value={text}
-						onChangeText={setText}
-					/>
-					<Pressable
-						className="items-center justify-center"
-						accessibilityRole="button"
-						accessibilityLabel="Add photo">
-						<Camera color={color} />
-					</Pressable>
-				</View>
-			</View>
+			<Composer text={text} setText={setText} />
 		</Screen>
 	);
 }

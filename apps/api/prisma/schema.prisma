@@ -85,7 +85,7 @@ model ShoppingList {
   createdAt   DateTime   @default(now())
   household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
   householdId String
-  listItems    ListItem[]
+  listItems   ListItem[]
 }
 
 enum ListStatus {
@@ -95,7 +95,7 @@ enum ListStatus {
 
 model ListItem {
   id            String       @id @default(uuid())
-  quantity      String
+  quantity      Int          @default(1)
   status        ItemStatus   @default(NEEDED)
   createdAt     DateTime     @default(now())
   addedBy       Member?      @relation("ItemsAddedBy", fields: [addedById], references: [id], onDelete: SetNull)

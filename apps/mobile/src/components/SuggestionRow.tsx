@@ -5,6 +5,7 @@ import { CATEGORY_LABELS } from "@/constants/categories";
 import { type CatalogItem } from "@machlah/shared";
 import { useToken } from "@/theme/useToken";
 import EmptyImage from "./EmptyImage";
+import ItemThumbnail from "./ItemThumbnail";
 
 type SuggestionRowProps = {
 	item: CatalogItem;
@@ -23,16 +24,7 @@ export default function SuggestionRow({ item, onSelect }: SuggestionRowProps) {
 				console.log(item);
 				onSelect(item);
 			}}>
-			{item.imageUrl ? (
-				<Image
-					src={item.imageUrl}
-					width={56}
-					height={56}
-					className="rounded-lg"
-				/>
-			) : (
-				<EmptyImage />
-			)}
+			<ItemThumbnail imageUrl={item.imageUrl} />
 			<View className="gap-1 flex-1">
 				<AppText className="text-content-primary" variant="label-l">
 					{item.name}

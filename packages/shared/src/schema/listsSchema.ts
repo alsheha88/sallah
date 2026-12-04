@@ -15,7 +15,7 @@ export type CurrentList = {
 		id: string;
 		createdAt: string;
 		status: ItemStatus;
-		quantity: string;
+		quantity: number;
 		note: string | null;
 		addedBy: {
 			name: string;
@@ -28,7 +28,7 @@ export type CurrentList = {
 		};
 	}[];
 };
-type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
+export type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
 export type AddListItemResponse = {
 	listItem: ListItem;
 };
@@ -37,7 +37,7 @@ export type ListItem = {
 	id: string;
 	createdAt: string;
 	status: ItemStatus;
-	quantity: string;
+	quantity: number;
 	addedById: string | null;
 	handledById: string | null;
 	handledAt: string | null;
@@ -49,10 +49,10 @@ export type ListItem = {
 export const addListItemSchema = z.object({
 	catalogItemId: z.uuid(),
 	quantity: z
-		.string()
-		.trim()
-		.min(1, "This field is required")
-		.max(20, "Exceeded the limit of 20 characters"),
+		.number()
+		.int()
+		.min(1, "Quantity must be at least 1")
+		.max(99, "Quantity can't be more than 99"),
 	note: z
 		.string()
 		.trim()
