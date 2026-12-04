@@ -2,15 +2,15 @@ import { ImageIcon, Plus } from "lucide-react-native";
 import { Pressable, Image, View } from "react-native";
 import AppText from "./AppText";
 import { CATEGORY_LABELS } from "@/constants/categories";
-import {type CatalogItem } from "@machlah/shared";
+import { type CatalogItem } from "@machlah/shared";
 import { useToken } from "@/theme/useToken";
+import EmptyImage from "./EmptyImage";
 
 type SuggestionRowProps = {
 	item: CatalogItem;
 	onSelect: (item: CatalogItem) => void;
 };
 export default function SuggestionRow({ item, onSelect }: SuggestionRowProps) {
-	const color = useToken("--text-secondary");
 	const plusIconColor = useToken("--brand-primary");
 
 	return (
@@ -31,9 +31,7 @@ export default function SuggestionRow({ item, onSelect }: SuggestionRowProps) {
 					className="rounded-lg"
 				/>
 			) : (
-				<View className="w-14 h-14 bg-sunken rounded-lg items-center justify-center">
-					<ImageIcon color={color} />
-				</View>
+				<EmptyImage />
 			)}
 			<View className="gap-1 flex-1">
 				<AppText className="text-content-primary" variant="label-l">

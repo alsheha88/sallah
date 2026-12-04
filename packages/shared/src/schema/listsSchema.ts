@@ -1,4 +1,5 @@
 import z from "zod";
+import type { Category } from "./catalogItemSchema";
 
 export type CurrentListResponse = {
 	list: CurrentList | null;
@@ -13,15 +14,17 @@ export type CurrentList = {
 	listItems: {
 		id: string;
 		createdAt: string;
-		status: "NEEDED" | "TAKEN" | "UNAVAILABLE";
+		status: ItemStatus;
 		quantity: string;
 		note: string | null;
 		addedBy: {
 			name: string;
 		} | null;
 		catalogItem: {
-			name: string;
 			id: string;
+			name: string;
+			imageUrl: string | null;
+			category: Category;
 		};
 	}[];
 };

@@ -21,6 +21,8 @@ export const getCurrentListService = async (member: CurrentMember) => {
 						select: {
 							id: true,
 							name: true,
+							imageUrl: true,
+							category: true,
 						},
 					},
 					addedBy: { select: { name: true } },
