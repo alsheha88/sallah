@@ -2,29 +2,26 @@ import { ImageIcon, Plus } from "lucide-react-native";
 import { Pressable, Image, View } from "react-native";
 import AppText from "./AppText";
 import { CATEGORY_LABELS } from "@/constants/categories";
-import { CatalogItem } from "@machlah/shared";
+import {type CatalogItem } from "@machlah/shared";
+import { useToken } from "@/theme/useToken";
 
-type ListItemProps = {
+type SuggestionRowProps = {
 	item: CatalogItem;
-	color: string;
-	selectionColor: string;
-	setText: (text: string) => void;
+	onSelect: (item: CatalogItem) => void;
 };
-export default function ListItem({
-	item,
-	setText,
-	color,
-	selectionColor,
-}: ListItemProps) {
+export default function SuggestionRow({ item, onSelect }: SuggestionRowProps) {
+	const color = useToken("--text-secondary");
+	const plusIconColor = useToken("--brand-primary");
+
 	return (
 		<Pressable
 			className="px-4 py-2 flex-row gap-3 bg-surface-raised items-center"
-			key={item.id}
 			accessibilityRole="button"
 			accessibilityLabel={`Add ${item.name}`}
+
 			onPress={() => {
 				console.log(item);
-				setText("");
+				onSelect(item);
 			}}>
 			{item.imageUrl ? (
 				<Image
@@ -46,7 +43,7 @@ export default function ListItem({
 					{CATEGORY_LABELS[item.category]}
 				</AppText>
 			</View>
-			<Plus color={selectionColor} />
+			<Plus color={plusIconColor} />
 		</Pressable>
 	);
 }

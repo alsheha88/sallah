@@ -1,14 +1,13 @@
 import AppText from "@/components/AppText";
 import EmptyState from "@/components/EmptyState";
-import ListItem from "@/components/ListItem";
+import SuggestionRow from "@/components/SuggestionRow";
 import Screen from "@/components/Screen";
-import { CATEGORY_LABELS } from "@/constants/categories";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentList } from "@/hooks/useCurrentList";
 import { useToken } from "@/theme/useToken";
-import { Camera, Plus, ShoppingBasket, ImageIcon } from "lucide-react-native";
+import { Camera, Plus, ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Pressable, TextInput, View, Image } from "react-native";
+import { FlatList, Pressable, TextInput, View } from "react-native";
 
 export default function List() {
 	const [text, setText] = useState("");
@@ -42,11 +41,13 @@ export default function List() {
 			{query !== "" &&
 				suggestions.length > 0 &&
 				suggestions.map((item) => (
-					<ListItem
+					<SuggestionRow
 						item={item}
-						color={color}
-						selectionColor={selectionColor}
-						setText={setText}
+						onSelect={(item) => {
+							setText("");
+							console.log(item);
+						}}
+						key={item.id}
 					/>
 				))}
 			<View className="py-2 px-4">
