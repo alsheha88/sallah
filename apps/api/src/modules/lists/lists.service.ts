@@ -73,6 +73,27 @@ export const updateListItemService = async (
 	itemId: string,
 	data: UpdateListItemData,
 ) => {
+	await ensureItemInOpenList(member, itemId);
+	return await prisma.listItem.update({
+		where: { id: itemId },
+		data: {
+			quantity: data.quantity,
+		},
+	});
+};
+export const deleteListItemService = async (
+	member: CurrentMember,
+	itemId: string,
+) => {
+	await ensureItemInOpenList(member, itemId);
+	await prisma.listItem.delete({
+		where: { id: itemId },
+	});
+};
+const ensureItemInOpenList = async (
+	member: CurrentMember,
+	itemId: string,
+) => {
 	const listItem = await prisma.listItem.findFirst({
 		where: {
 			id: itemId,
@@ -80,10 +101,4 @@ export const updateListItemService = async (
 		},
 	});
 	if (!listItem) throw new NotFoundError("No item was found");
-	return await prisma.listItem.update({
-		where: { id: itemId },
-		data: {
-			quantity: data.quantity,
-		},
-	});
 };

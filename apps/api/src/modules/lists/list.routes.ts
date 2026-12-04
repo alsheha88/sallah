@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
 	addListItemController,
+	deleteListItemController,
 	getCurrentListController,
 	updateListItemController,
 } from "./lists.controller";
@@ -26,5 +27,10 @@ router.patch(
 	validate(updateListItemSchema),
 	updateListItemController,
 );
-
+router.delete(
+	"/current/items/:itemId",
+	requireDevice,
+	requireRole("OWNER", "HELPER"),
+	deleteListItemController,
+);
 export default router;

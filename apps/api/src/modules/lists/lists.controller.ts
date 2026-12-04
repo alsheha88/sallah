@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import {
 	addListItemService,
+	deleteListItemService,
 	getCurrentListService,
 	updateListItemService,
 } from "./lists.service";
@@ -42,5 +43,17 @@ export const updateListItemController: RequestHandler<
 
 	const listItem = await updateListItemService(member, itemId, req.body);
 
-	res.status(200).json({listItem})
+	res.status(200).json({ listItem });
+};
+export const deleteListItemController: RequestHandler<
+	{ itemId: string },
+	unknown,
+	{}
+> = async (req, res) => {
+	const member = getMember(req);
+	const itemId = req.params.itemId;
+
+	await deleteListItemService(member, itemId);
+
+	res.status(204).send();
 };
