@@ -8,6 +8,9 @@ import { useToken } from "@/theme/useToken";
 import { Camera, Plus, ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, Pressable, TextInput, View } from "react-native";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ApiError, apiFetch } from "@/lib/api";
+import { AddListItemData, AddListItemResponse } from "@machlah/shared";
 
 export default function List() {
 	const [text, setText] = useState("");
@@ -15,6 +18,17 @@ export default function List() {
 	const selectionColor = useToken("--brand-primary");
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
+	const queryClient = useQueryClient();
+	const { mutate, error } = useMutation({
+		mutationFn: (body: AddListItemData) =>
+			apiFetch<AddListItemResponse>("/lists/current/items", {
+				method: "POST",
+				body,
+			}),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["currentList"] });
+		},
+	});
 	const query = text.trim().toLowerCase();
 
 	const suggestions =
@@ -44,11 +58,21 @@ export default function List() {
 					<SuggestionRow
 						item={item}
 						onSelect={(item) => {
+							mutate({ catalogItemId: item.id, quantity: "1" });
 							setText("");
-							console.log(item);
 						}}
 						key={item.id}
 					/>
+				))}
+			{error &&
+				(error instanceof ApiError && error.code === "CONFLICT" ? (
+					<AppText variant="caption" className="text-status-danger-fg px-4">
+						Already on the list
+					</AppText>
+				) : (
+					<AppText variant="caption" className="text-status-danger-fg px-4">
+						{error?.message}
+					</AppText>
 				))}
 			<View className="py-2 px-4">
 				<View className="flex-row gap-2 px-4 h-[52px] bg-surface-raised border border-line-default rounded-[20px] ">

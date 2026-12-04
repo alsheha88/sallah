@@ -25,6 +25,23 @@ export type CurrentList = {
 		};
 	}[];
 };
+type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
+export type AddListItemResponse = {
+	listItem: ListItem;
+};
+
+export type ListItem = {
+	id: string;
+	createdAt: string;
+	status: ItemStatus;
+	quantity: string;
+	addedById: string | null;
+	handledById: string | null;
+	handledAt: string | null;
+	note: string | null;
+	listId: string;
+	catalogItemId: string;
+};
 
 export const addListItemSchema = z.object({
 	catalogItemId: z.uuid(),
