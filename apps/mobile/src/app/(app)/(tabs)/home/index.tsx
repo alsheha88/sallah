@@ -1,5 +1,6 @@
+import Screen from "@/components/Screen";
 import { View } from "react-native";
 
 export default function Home() {
-	return <View>index</View>;
+	return <Screen edges={["top"]}>index</Screen>;
 }

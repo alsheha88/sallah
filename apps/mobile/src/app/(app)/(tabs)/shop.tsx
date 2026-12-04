@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 export default function Shop() {
 	return (
-		<Screen>
+		<Screen edges={["top"]}>
 			<AppText variant="body-m">Shop</AppText>
 		</Screen>
 	);
