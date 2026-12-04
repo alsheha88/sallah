@@ -1,4 +1,4 @@
-import type { AddListItemData } from "@machlah/shared";
+import type { AddListItemData, UpdateListItemData } from "@machlah/shared";
 import { prisma } from "../../lib/prisma";
 import type { CurrentMember } from "../../types/express";
 import { NotFoundError } from "../../errors/AppErrors";
@@ -65,5 +65,25 @@ export const addListItemService = async (
 		});
 
 		return listItem;
+	});
+};
+
+export const updateListItemService = async (
+	member: CurrentMember,
+	itemId: string,
+	data: UpdateListItemData,
+) => {
+	const listItem = await prisma.listItem.findFirst({
+		where: {
+			id: itemId,
+			list: { householdId: member.householdId, status: "OPEN" },
+		},
+	});
+	if (!listItem) throw new NotFoundError("No item was found");
+	return await prisma.listItem.update({
+		where: { id: itemId },
+		data: {
+			quantity: data.quantity,
+		},
 	});
 };

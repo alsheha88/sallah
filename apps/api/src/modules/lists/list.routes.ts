@@ -2,11 +2,12 @@ import { Router } from "express";
 import {
 	addListItemController,
 	getCurrentListController,
+	updateListItemController,
 } from "./lists.controller";
 import { requireDevice } from "../../middleware/requireDevice";
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
-import { addListItemSchema } from "@machlah/shared";
+import { addListItemSchema, updateListItemSchema } from "@machlah/shared";
 
 const router = Router();
 
@@ -17,6 +18,13 @@ router.post(
 	requireRole("OWNER", "HELPER"),
 	validate(addListItemSchema),
 	addListItemController,
+);
+router.patch(
+	"/current/items/:itemId",
+	requireDevice,
+	requireRole("OWNER", "HELPER"),
+	validate(updateListItemSchema),
+	updateListItemController,
 );
 
 export default router;

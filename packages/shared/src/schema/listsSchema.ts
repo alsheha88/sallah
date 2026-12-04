@@ -60,4 +60,13 @@ export const addListItemSchema = z.object({
 		.optional(),
 });
 
+export const updateListItemSchema = z.object({
+	quantity: z
+		.number()
+		.int()
+		.min(1, "Quantity must be at least 1")
+		.max(99, "Quantity can't be more than 99"),
+});
+
 export type AddListItemData = z.infer<typeof addListItemSchema>;
+export type UpdateListItemData = z.infer<typeof updateListItemSchema>;
