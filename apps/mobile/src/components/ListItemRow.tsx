@@ -6,17 +6,17 @@ import type {
 import { Pressable, View } from "react-native";
 import ItemThumbnail from "./ItemThumbnail";
 import AppText from "./AppText";
-import { Plus, Minus, Trash } from "lucide-react-native";
-import { useToken } from "@/theme/useToken";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import QuantityStepper from "./QuantityStepper";
+import { useRouter } from "expo-router";
 
 type ListItemRowProps = {
 	listItem: CurrentList["listItems"][number];
 };
 export default function ListItemRow({ listItem }: ListItemRowProps) {
 	const queryClient = useQueryClient();
+	const router = useRouter();
 	const { mutate: updateQuantity, isPending: isUpdating } = useMutation({
 		mutationFn: (body: UpdateListItemData) =>
 			apiFetch<ListItemResponse>(`/lists/current/items/${listItem.id}`, {
@@ -35,9 +35,15 @@ export default function ListItemRow({ listItem }: ListItemRowProps) {
 			queryClient.invalidateQueries({ queryKey: ["currentList"] }),
 	});
 	const isBusy = isUpdating || isRemoving;
-	const color = useToken("--text-secondary");
+
 	return (
-		<View className="px-4 py-3 flex-row gap-3 items-center bg-surface">
+		<Pressable
+			className="px-4 py-3 flex-row gap-3 items-center bg-surface active:bg-hover"
+			accessibilityRole="button"
+			accessibilityLabel={`Edit ${listItem.catalogItem.name}`}
+			onPress={() =>
+				router.push({ pathname: "/item-form", params: { itemId: listItem.id } })
+			}>
 			<ItemThumbnail imageUrl={listItem.catalogItem.imageUrl} />
 			<View className="gap-1 flex-1">
 				<AppText variant="label-l" className="text-content-primary">
@@ -63,6 +69,6 @@ export default function ListItemRow({ listItem }: ListItemRowProps) {
 				disabled={isBusy}
 				name={listItem.catalogItem.name}
 			/>
-		</View>
+		</Pressable>
 	);
 }

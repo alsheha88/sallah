@@ -13,10 +13,14 @@ import { AddListItemData, ListItemResponse } from "@machlah/shared";
 import Composer from "@/components/Composer";
 import ListItemRow from "@/components/ListItemRow";
 import AddNewItemRow from "@/components/AddNewItemRow";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 export default function List() {
 	const [text, setText] = useState("");
+	const { name, itemId } = useLocalSearchParams<{
+		name?: string;
+		itemId?: string;
+	}>();
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
@@ -39,6 +43,7 @@ export default function List() {
 			.slice(0, 6) ?? [];
 	const exactMatch =
 		catalog?.items.some((item) => item.name.toLowerCase() === query) ?? false;
+
 	return (
 		<Screen edges={["top"]}>
 			<FlatList
