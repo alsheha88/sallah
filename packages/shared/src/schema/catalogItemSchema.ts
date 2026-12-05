@@ -48,3 +48,4 @@ export const itemFormSchema = createCatalogItemSchema.extend({
 });
 
 export type ItemFormData = z.infer<typeof itemFormSchema>;
+export type CreateCatalogItemResponse = { catalogItem: CatalogItem };
