@@ -1,3 +1,5 @@
+import z from "zod";
+
 export type CatalogResponse = {
 	items: CatalogItem[];
 };
@@ -24,3 +26,14 @@ export const CATEGORIES = [
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
+
+export const createCatalogItemSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(1, "This field is required")
+		.max(40, "Item name cannot be more than 40 characters"),
+	category: z.enum(CATEGORIES),
+});
+
+export type CreateCatalogItemData = z.infer<typeof createCatalogItemSchema>;

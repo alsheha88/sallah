@@ -1,5 +1,5 @@
 import { useToken } from "@/theme/useToken";
-import { Camera, Plus } from "lucide-react-native";
+import { Camera, Plus, Search } from "lucide-react-native";
 import { Dispatch, SetStateAction } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
@@ -18,7 +18,11 @@ export default function Composer({ text, setText }: ComposerProps) {
 					className="items-center justify-center"
 					accessibilityRole="button"
 					accessibilityLabel="Add item">
-					<Plus color={color} />
+					{text === "" ? (
+						<Plus color={color} size={20} />
+					) : (
+						<Search color={color} size={20} />
+					)}
 				</View>
 				<TextInput
 					className="flex-1 font-figtree text-[17px] text-content-primary"
@@ -34,7 +38,7 @@ export default function Composer({ text, setText }: ComposerProps) {
 					className="items-center justify-center"
 					accessibilityRole="button"
 					accessibilityLabel="Add photo">
-					<Camera color={color} />
+					<Camera color={color} size={20} />
 				</Pressable>
 			</View>
 		</View>
