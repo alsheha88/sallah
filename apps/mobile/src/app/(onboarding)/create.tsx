@@ -8,27 +8,14 @@ import { useForm, Controller } from "react-hook-form";
 import {
 	createHouseholdSchema,
 	type CreateHouseholdData,
-	type CreateHouseholdResponse,
 } from "@machlah/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
 import { useRouter } from "expo-router";
-import { saveDeviceKey } from "@/lib/deviceKey";
+import { useCreateHousehold } from "@/hooks/useCreateHousehold";
 
 export default function Create() {
 	const router = useRouter();
-	const { mutate, error, isPending } = useMutation({
-		mutationFn: (data: CreateHouseholdData) =>
-			apiFetch<CreateHouseholdResponse>("/households", {
-				method: "POST",
-				body: data,
-			}),
-		onSuccess: async (res) => {
-			await saveDeviceKey(res.deviceKey);
-			router.replace("/ready");
-		},
-	});
+	const { mutate, error, isPending } = useCreateHousehold();
 	const {
 		handleSubmit,
 		control,
@@ -37,7 +24,8 @@ export default function Create() {
 		resolver: zodResolver(createHouseholdSchema),
 		defaultValues: { householdName: "", ownerName: "" },
 	});
-	const onSubmit = (data: CreateHouseholdData) => mutate(data);
+	const onSubmit = (data: CreateHouseholdData) =>
+		mutate(data, { onSuccess: () => router.replace("/ready") });
 	return (
 		<Screen scroll className="px-6 py-8 justify-center">
 			<View className="gap-6">

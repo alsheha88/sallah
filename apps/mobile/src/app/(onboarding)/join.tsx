@@ -4,15 +4,12 @@ import Chip from "@/components/Chip";
 import Logo from "@/components/Logo";
 import Screen from "@/components/Screen";
 import TextField from "@/components/TextField";
-import { apiFetch } from "@/lib/api";
-import { saveDeviceKey } from "@/lib/deviceKey";
+import { useJoinHousehold } from "@/hooks/useJoinHousehold";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	type JoinHouseholdData,
-	type JoinHouseholdResponse,
 	joinHouseholdSchema,
 } from "@machlah/shared";
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { View } from "react-native";
@@ -30,19 +27,10 @@ export default function Join() {
 			memberName: "",
 		},
 	});
-	const { mutate, isPending, error } = useMutation({
-		mutationFn: (data: JoinHouseholdData) =>
-			apiFetch<JoinHouseholdResponse>("/households/join", {
-				method: "POST",
-				body: data,
-			}),
-		onSuccess: async (res) => {
-			await saveDeviceKey(res.deviceKey);
-			router.replace("/home");
-		},
-	});
+	const { mutate, isPending, error } = useJoinHousehold();
 
-	const onSubmit = (data: JoinHouseholdData) => mutate(data);
+	const onSubmit = (data: JoinHouseholdData) =>
+		mutate(data, { onSuccess: () => router.replace("/home") });
 
 	return (
 		<Screen scroll className="px-6 py-8 justify-center">

@@ -7,9 +7,8 @@ import { useCurrentList } from "@/hooks/useCurrentList";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList } from "react-native";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiError, apiFetch } from "@/lib/api";
-import { AddListItemData, ListItemResponse } from "@machlah/shared";
+import { ApiError } from "@/lib/api";
+import { useAddListItem } from "@/hooks/useAddListItem";
 import Composer from "@/components/Composer";
 import ListItemRow from "@/components/ListItemRow";
 import AddNewItemRow from "@/components/AddNewItemRow";
@@ -24,17 +23,7 @@ export default function List() {
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
-	const queryClient = useQueryClient();
-	const { mutate, error } = useMutation({
-		mutationFn: (body: AddListItemData) =>
-			apiFetch<ListItemResponse>("/lists/current/items", {
-				method: "POST",
-				body,
-			}),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["currentList"] });
-		},
-	});
+	const { mutate, error } = useAddListItem();
 	const query = text.trim().toLowerCase();
 
 	const suggestions =

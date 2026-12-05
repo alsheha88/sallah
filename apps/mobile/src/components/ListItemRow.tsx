@@ -1,13 +1,9 @@
-import type {
-	CurrentList,
-	ListItemResponse,
-	UpdateListItemData,
-} from "@machlah/shared";
+import type { CurrentList } from "@machlah/shared";
 import { Pressable, View } from "react-native";
 import ItemThumbnail from "./ItemThumbnail";
 import AppText from "./AppText";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { useUpdateListItem } from "@/hooks/useUpdateListItem";
+import { useRemoveListItem } from "@/hooks/useRemoveListItem";
 import QuantityStepper from "./QuantityStepper";
 import { useRouter } from "expo-router";
 
@@ -15,25 +11,9 @@ type ListItemRowProps = {
 	listItem: CurrentList["listItems"][number];
 };
 export default function ListItemRow({ listItem }: ListItemRowProps) {
-	const queryClient = useQueryClient();
 	const router = useRouter();
-	const { mutate: updateQuantity, isPending: isUpdating } = useMutation({
-		mutationFn: (body: UpdateListItemData) =>
-			apiFetch<ListItemResponse>(`/lists/current/items/${listItem.id}`, {
-				method: "PATCH",
-				body,
-			}),
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: ["currentList"] }),
-	});
-	const { mutate: removeItem, isPending: isRemoving } = useMutation({
-		mutationFn: () =>
-			apiFetch<null>(`/lists/current/items/${listItem.id}`, {
-				method: "DELETE",
-			}),
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: ["currentList"] }),
-	});
+	const { mutate: updateItem, isPending: isUpdating } = useUpdateListItem();
+	const { mutate: removeItem, isPending: isRemoving } = useRemoveListItem();
 	const isBusy = isUpdating || isRemoving;
 
 	return (
@@ -64,8 +44,8 @@ export default function ListItemRow({ listItem }: ListItemRowProps) {
 			</View>
 			<QuantityStepper
 				value={listItem.quantity}
-				onChange={(quantity) => updateQuantity({ quantity })}
-				onRemove={() => removeItem()}
+				onChange={(quantity) => updateItem({ itemId: listItem.id, quantity })}
+				onRemove={() => removeItem(listItem.id)}
 				disabled={isBusy}
 				name={listItem.catalogItem.name}
 			/>
