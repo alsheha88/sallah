@@ -36,4 +36,7 @@ export const createCatalogItemSchema = z.object({
 	category: z.enum(CATEGORIES),
 });
 
+export const updateCatalogItemSchema = createCatalogItemSchema;
+
+export type UpdateCatalogItemData = z.infer<typeof updateCatalogItemSchema>;
 export type CreateCatalogItemData = z.infer<typeof createCatalogItemSchema>;

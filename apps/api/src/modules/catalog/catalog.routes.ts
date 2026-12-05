@@ -2,11 +2,15 @@ import { Router } from "express";
 import {
 	createCatalogItemController,
 	getCatalogController,
+	updateCatalogItemController,
 } from "./catalog.controller";
 import { requireDevice } from "../../middleware/requireDevice";
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
-import { createCatalogItemSchema } from "@machlah/shared";
+import {
+	createCatalogItemSchema,
+	updateCatalogItemSchema,
+} from "@machlah/shared";
 
 const router = Router();
 
@@ -18,5 +22,11 @@ router.post(
 	validate(createCatalogItemSchema),
 	createCatalogItemController,
 );
-
+router.patch(
+	"/:itemId",
+	requireDevice,
+	requireRole("OWNER", "HELPER"),
+	validate(updateCatalogItemSchema),
+	updateCatalogItemController,
+);
 export default router;
