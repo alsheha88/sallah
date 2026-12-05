@@ -24,7 +24,7 @@ export const joinHouseholdSchema = z.object({
 		.trim()
 		.min(1, "Your name is required")
 		.max(40, "Name cannot be more than 40 characters"),
-	role: z.enum(["HELPER", "SHOPPER"]),
+	role: z.enum(["HELPER", "SHOPPER"], { error: "Choose your role" }),
 });
 
 export type CreateHouseholdData = z.infer<typeof createHouseholdSchema>;

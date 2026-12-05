@@ -1,4 +1,5 @@
 import z from "zod";
+import { addListItemSchema } from "./listsSchema";
 
 export type CatalogResponse = {
 	items: CatalogItem[];
@@ -33,10 +34,17 @@ export const createCatalogItemSchema = z.object({
 		.trim()
 		.min(1, "This field is required")
 		.max(40, "Item name cannot be more than 40 characters"),
-	category: z.enum(CATEGORIES),
+	category: z.enum(CATEGORIES, { error: "Choose a shop section" }),
 });
 
 export const updateCatalogItemSchema = createCatalogItemSchema;
 
 export type UpdateCatalogItemData = z.infer<typeof updateCatalogItemSchema>;
 export type CreateCatalogItemData = z.infer<typeof createCatalogItemSchema>;
+
+export const itemFormSchema = createCatalogItemSchema.extend({
+	quantity: addListItemSchema.shape.quantity,
+	note: addListItemSchema.shape.note,
+});
+
+export type ItemFormData = z.infer<typeof itemFormSchema>;

@@ -10,6 +10,7 @@ import { Plus, Minus, Trash } from "lucide-react-native";
 import { useToken } from "@/theme/useToken";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
+import QuantityStepper from "./QuantityStepper";
 
 type ListItemRowProps = {
 	listItem: CurrentList["listItems"][number];
@@ -55,39 +56,13 @@ export default function ListItemRow({ listItem }: ListItemRowProps) {
 					)}
 				</View>
 			</View>
-			<View className="bg-sunken flex-row gap-3 items-center px-[2px] py-[2px] rounded-full">
-				<Pressable
-					className="w-9 h-9 bg-surface rounded-full items-center justify-center"
-					disabled={isBusy}
-					onPress={() => {
-						if (listItem.quantity > 1) {
-							updateQuantity({ quantity: listItem.quantity - 1 });
-						} else if (listItem.quantity === 1) {
-							removeItem();
-						}
-					}}
-					accessibilityLabel={
-						listItem.quantity > 1
-							? `Less ${listItem.catalogItem.name}`
-							: `Remove ${listItem.catalogItem.name}`
-					}>
-					{listItem.quantity > 1 ? (
-						<Minus color={color} size={16} />
-					) : (
-						<Trash color={color} size={16} />
-					)}
-				</Pressable>
-				<AppText variant="label-m" className="text-content-primary">
-					{listItem.quantity}
-				</AppText>
-				<Pressable
-					className="w-9 h-9 bg-surface rounded-full items-center justify-center"
-					onPress={() => updateQuantity({ quantity: listItem.quantity + 1 })}
-					disabled={isBusy || listItem.quantity >= 99}
-					accessibilityLabel={`More ${listItem.catalogItem.name}`}>
-					<Plus color={color} size={16} />
-				</Pressable>
-			</View>
+			<QuantityStepper
+				value={listItem.quantity}
+				onChange={(quantity) => updateQuantity({ quantity })}
+				onRemove={() => removeItem()}
+				disabled={isBusy}
+				name={listItem.catalogItem.name}
+			/>
 		</View>
 	);
 }
