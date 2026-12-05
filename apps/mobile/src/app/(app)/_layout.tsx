@@ -5,7 +5,7 @@ export default function AppLayout() {
 		<Stack screenOptions={{ headerShown: false }}>
 			<Stack.Screen name="(tabs)" />
 			<Stack.Screen name="finish" options={{ presentation: "formSheet" }} />
-			<Stack.Screen name="new-item" options={{ presentation: "formSheet" }} />
+			<Stack.Screen name="item-form" options={{ presentation: "formSheet" }} />
 		</Stack>
 	);
 }

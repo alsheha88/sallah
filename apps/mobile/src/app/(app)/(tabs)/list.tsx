@@ -12,9 +12,12 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { AddListItemData, ListItemResponse } from "@machlah/shared";
 import Composer from "@/components/Composer";
 import ListItemRow from "@/components/ListItemRow";
+import AddNewItemRow from "@/components/AddNewItemRow";
+import { useRouter } from "expo-router";
 
 export default function List() {
 	const [text, setText] = useState("");
+	const router = useRouter();
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();
 	const queryClient = useQueryClient();
@@ -34,6 +37,8 @@ export default function List() {
 		catalog?.items
 			.filter((item) => item.name.toLowerCase().includes(query))
 			.slice(0, 6) ?? [];
+	const exactMatch =
+		catalog?.items.some((item) => item.name.toLowerCase() === query) ?? false;
 	return (
 		<Screen edges={["top"]}>
 			<FlatList
@@ -63,6 +68,18 @@ export default function List() {
 						key={item.id}
 					/>
 				))}
+			{query !== "" && !exactMatch && (
+				<AddNewItemRow
+					name={text.trim()}
+					onPress={() => {
+						router.push({
+							pathname: "/item-form",
+							params: { name: text.trim() },
+						});
+						setText("");
+					}}
+				/>
+			)}
 			{error &&
 				(error instanceof ApiError && error.code === "CONFLICT" ? (
 					<AppText variant="caption" className="text-status-danger-fg px-4">
