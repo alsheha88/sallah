@@ -65,7 +65,13 @@ export const updateListItemSchema = z.object({
 		.number()
 		.int()
 		.min(1, "Quantity must be at least 1")
-		.max(99, "Quantity can't be more than 99"),
+		.max(99, "Quantity can't be more than 99")
+		.optional(),
+	note: z
+		.string()
+		.trim()
+		.max(200, "Exceeded the limit of 200 characters")
+		.nullish(),
 });
 
 export type AddListItemData = z.infer<typeof addListItemSchema>;

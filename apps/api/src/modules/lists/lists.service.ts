@@ -77,7 +77,8 @@ export const updateListItemService = async (
 	return await prisma.listItem.update({
 		where: { id: itemId },
 		data: {
-			quantity: data.quantity,
+			...(data.quantity !== undefined ? { quantity: data.quantity } : {}),
+			...(data.note !== undefined ? { note: data.note || null } : {}),
 		},
 	});
 };
@@ -90,10 +91,7 @@ export const deleteListItemService = async (
 		where: { id: itemId },
 	});
 };
-const ensureItemInOpenList = async (
-	member: CurrentMember,
-	itemId: string,
-) => {
+const ensureItemInOpenList = async (member: CurrentMember, itemId: string) => {
 	const listItem = await prisma.listItem.findFirst({
 		where: {
 			id: itemId,
