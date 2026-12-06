@@ -23,7 +23,7 @@ export const getCurrentTripService = async (member: CurrentMember) => {
 		where: { householdId: member.householdId, status: "OPEN" },
 		select: {
 			id: true,
-			createdBy: { select: { name: true, role: true } },
+			createdBy: { select: { name: true } },
 			createdAt: true,
 			items: {
 				select: {
@@ -40,7 +40,7 @@ export const getCurrentTripService = async (member: CurrentMember) => {
 							category: true,
 						},
 					},
-					addedBy: { select: { name: true } },
+					addedBy: { select: { name: true, role: true } },
 				},
 				orderBy: { createdAt: "asc" },
 			},

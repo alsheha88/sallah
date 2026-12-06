@@ -16,7 +16,7 @@ export default function TripItemRow({ tripItem }: TripItemRowProps) {
 	const { mutate: updateItem, isPending: isUpdating } = useUpdateTripItem();
 	const { mutate: removeItem, isPending: isRemoving } = useRemoveTripItem();
 	const isBusy = isUpdating || isRemoving;
-
+console.log(tripItem.addedBy)
 	return (
 		<Pressable
 			className="px-4 py-3 flex-row gap-3 items-center bg-surface active:bg-hover"
