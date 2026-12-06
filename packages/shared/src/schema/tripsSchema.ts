@@ -1,6 +1,8 @@
 import z from "zod";
 import type { Category } from "./catalogItemSchema";
 
+export type Role = "OWNER" | "HELPER" | "SHOPPER";
+
 export type CurrentTripResponse = {
 	trip: CurrentTrip | null;
 };
@@ -19,6 +21,7 @@ export type CurrentTrip = {
 		note: string | null;
 		addedBy: {
 			name: string;
+			role: Role;
 		} | null;
 		catalogItem: {
 			id: string;

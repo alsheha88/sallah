@@ -23,7 +23,7 @@ export const getCurrentTripService = async (member: CurrentMember) => {
 		where: { householdId: member.householdId, status: "OPEN" },
 		select: {
 			id: true,
-			createdBy: { select: { name: true } },
+			createdBy: { select: { name: true, role: true } },
 			createdAt: true,
 			items: {
 				select: {

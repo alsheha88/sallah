@@ -6,6 +6,7 @@ import { useUpdateTripItem } from "@/hooks/useUpdateTripItem";
 import { useRemoveTripItem } from "@/hooks/useRemoveTripItem";
 import QuantityStepper from "./QuantityStepper";
 import { useRouter } from "expo-router";
+import Avatar from "./Avatar";
 
 type TripItemRowProps = {
 	tripItem: CurrentTrip["items"][number];
@@ -30,11 +31,13 @@ export default function TripItemRow({ tripItem }: TripItemRowProps) {
 					{tripItem.catalogItem.name}
 				</AppText>
 				<View className="flex-row gap-1 items-center">
-					<View className="w-6 h-6 rounded-full bg-avatar-amber-bg justify-center items-center">
-						<AppText variant="label-s" className="text-avatar-amber-fg">
-							{tripItem.addedBy?.name.slice(0, 1).toUpperCase() ?? "?"}
-						</AppText>
-					</View>
+					{tripItem.addedBy && (
+						<Avatar
+							name={tripItem.addedBy.name}
+							role={tripItem.addedBy.role}
+							size={24}
+						/>
+					)}
 					{tripItem.note && (
 						<AppText variant="body-s" className="text-content-secondary">
 							{tripItem.note}
