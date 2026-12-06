@@ -1,6 +1,9 @@
 import type { Member } from "../generated/prisma/client";
 
-type CurrentMember = Omit<Member, "deviceKeyHash" | "createdAt">;
+type CurrentMember = Pick<
+	Member,
+	"id" | "name" | "role" | "householdId" | "lastSeenAt"
+>;
 
 declare global {
 	namespace Express {

@@ -19,6 +19,7 @@ model Member {
   deviceKeyHash       String         @unique
   createdAt           DateTime       @default(now())
   lastSeenAt          DateTime       @default(now())
+  removedAt           DateTime?
   household           Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
   householdId         String
   pushTokens          PushToken[]
@@ -52,6 +53,7 @@ model CatalogItem {
   createdBy   Member?    @relation("CatalogsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   isDefault   Boolean    @default(false)
   archived    Boolean    @default(false)
+  pinned      Boolean    @default(false)
   category    Category
   household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
   householdId String
@@ -104,6 +106,7 @@ model ListItem {
   handledById   String?
   handledAt     DateTime?
   note          String?
+  needsRecheck  Boolean      @default(false)
   listId        String
   catalogItemId String
   catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: NoAction)

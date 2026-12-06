@@ -12,14 +12,10 @@ import { useAddListItem } from "@/hooks/useAddListItem";
 import Composer from "@/components/Composer";
 import ListItemRow from "@/components/ListItemRow";
 import AddNewItemRow from "@/components/AddNewItemRow";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 
 export default function List() {
 	const [text, setText] = useState("");
-	const { name, itemId } = useLocalSearchParams<{
-		name?: string;
-		itemId?: string;
-	}>();
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
 	const { data } = useCurrentList();

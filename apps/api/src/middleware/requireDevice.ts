@@ -18,7 +18,7 @@ export const requireDevice: RequestHandler = async (req, _res, next) => {
 	const deviceKeyHash = hashDeviceKey(deviceKey);
 
 	const member = await prisma.member.findUnique({
-		where: { deviceKeyHash },
+		where: { deviceKeyHash, removedAt: null },
 		select: {
 			id: true,
 			name: true,
