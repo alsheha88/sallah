@@ -1,8 +1,10 @@
 import type { RequestHandler } from "express";
 import {
 	addTripItemService,
+	cancelTripService,
 	deleteTripItemService,
 	getCurrentTripService,
+	getTripHistoryService,
 	startTripService,
 	updateTripItemService,
 } from "./trips.service";
@@ -70,4 +72,18 @@ export const startTripController: RequestHandler<
 	const trip = await getCurrentTripService(member);
 
 	res.status(201).json({ trip });
+};
+
+export const cancelTripController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	await cancelTripService(member);
+
+	res.status(204).send();
+};
+
+export const getTripHistoryController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	const trips = await getTripHistoryService(member);
+
+	res.status(200).json({ trips });
 };

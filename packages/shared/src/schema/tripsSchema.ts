@@ -78,6 +78,15 @@ export const startTripSchema = z.object({
 	fromTripId: z.uuid().optional(),
 });
 
+export type TripSummary = {
+	id: string;
+	createdAt: string;
+	closedAt: string;
+	createdBy: { name: string } | null;
+	boughtCount: number;
+	notFoundCount: number;
+};
+export type TripHistoryResponse = { trips: TripSummary[] };
 export type StartTripData = z.infer<typeof startTripSchema>;
 
 export type AddTripItemData = z.infer<typeof addTripItemSchema>;

@@ -143,3 +143,44 @@ export const startTripService = async (
 		return trip.id;
 	});
 };
+
+export const cancelTripService = async (member: CurrentMember) => {
+	const trip = await prisma.trip.findFirst({
+		where: { householdId: member.householdId, status: "OPEN" },
+	});
+	if (!trip) throw new NotFoundError("No open trip");
+	const items = await prisma.tripItem.count({
+		where: { tripId: trip.id },
+	});
+	if (items > 0) throw new ConflictError("Remove the items first");
+	await prisma.trip.delete({
+		where: { id: trip.id, householdId: member.householdId, status: "OPEN" },
+	});
+};
+
+export const getTripHistoryService = async (member: CurrentMember) => {
+	const trips = await prisma.trip.findMany({
+		where: { householdId: member.householdId, status: "DONE" },
+		select: {
+			id: true,
+			closedAt: true,
+			createdAt: true,
+			createdBy: { select: { name: true } },
+			items: { select: { status: true } },
+		},
+		orderBy: { closedAt: "desc" },
+		take: 20,
+	});
+
+	const tripHistory = trips.map((trip) => {
+		const { items, ...rest } = trip;
+		const boughtCount = items.filter((item) => item.status === "TAKEN").length;
+		const notFoundCount = items.filter(
+			(item) => item.status === "UNAVAILABLE",
+		).length;
+
+		return { ...rest, boughtCount, notFoundCount };
+	});
+
+	return tripHistory;
+};

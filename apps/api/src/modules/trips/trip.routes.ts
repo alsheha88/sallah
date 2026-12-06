@@ -1,8 +1,10 @@
 import { Router } from "express";
 import {
 	addTripItemController,
+	cancelTripController,
 	deleteTripItemController,
 	getCurrentTripController,
+	getTripHistoryController,
 	startTripController,
 	updateTripItemController,
 } from "./trips.controller";
@@ -18,6 +20,7 @@ import {
 const router = Router();
 
 router.get("/current", requireDevice, getCurrentTripController);
+router.get("/history", requireDevice, getTripHistoryController)
 router.post(
 	"/",
 	requireDevice,
@@ -38,6 +41,12 @@ router.patch(
 	requireRole("OWNER", "HELPER"),
 	validate(updateTripItemSchema),
 	updateTripItemController,
+);
+router.delete(
+	"/current",
+	requireDevice,
+	requireRole("OWNER", "HELPER"),
+	cancelTripController,
 );
 router.delete(
 	"/current/items/:itemId",
