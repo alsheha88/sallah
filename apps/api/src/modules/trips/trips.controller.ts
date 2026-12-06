@@ -1,0 +1,59 @@
+import type { RequestHandler } from "express";
+import {
+	addTripItemService,
+	deleteTripItemService,
+	getCurrentTripService,
+	updateTripItemService,
+} from "./trips.service";
+import { getMember } from "../../middleware/requireDevice";
+import {
+	addTripItemSchema,
+	type AddTripItemData,
+	type UpdateTripItemData,
+} from "@machlah/shared";
+import { NotFoundError } from "../../errors/AppErrors";
+
+export const getCurrentTripController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+
+	const trip = await getCurrentTripService(member);
+
+	res.status(200).json({ trip });
+};
+
+export const addTripItemController: RequestHandler<
+	{},
+	unknown,
+	AddTripItemData
+> = async (req, res) => {
+	const member = getMember(req);
+
+	const tripItem = await addTripItemService(member, req.body);
+
+	res.status(201).json({ tripItem });
+};
+
+export const updateTripItemController: RequestHandler<
+	{ itemId: string },
+	unknown,
+	UpdateTripItemData
+> = async (req, res) => {
+	const member = getMember(req);
+	const itemId = req.params.itemId;
+
+	const tripItem = await updateTripItemService(member, itemId, req.body);
+
+	res.status(200).json({ tripItem });
+};
+export const deleteTripItemController: RequestHandler<
+	{ itemId: string },
+	unknown,
+	{}
+> = async (req, res) => {
+	const member = getMember(req);
+	const itemId = req.params.itemId;
+
+	await deleteTripItemService(member, itemId);
+
+	res.status(204).send();
+};

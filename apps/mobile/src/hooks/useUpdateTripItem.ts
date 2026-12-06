@@ -1,21 +1,21 @@
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import type { ListItemResponse, UpdateListItemData } from "@machlah/shared";
+import type { TripItemResponse, UpdateTripItemData } from "@machlah/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 // The item id travels with the variables, so one hook works for any item.
-export const useUpdateListItem = () => {
+export const useUpdateTripItem = () => {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: ({
 			itemId,
 			...body
-		}: UpdateListItemData & { itemId: string }) =>
-			apiFetch<ListItemResponse>(`/lists/current/items/${itemId}`, {
+		}: UpdateTripItemData & { itemId: string }) =>
+			apiFetch<TripItemResponse>(`/trips/current/items/${itemId}`, {
 				method: "PATCH",
 				body,
 			}),
 		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: queryKeys.currentList }),
+			queryClient.invalidateQueries({ queryKey: queryKeys.currentTrip }),
 	});
 };

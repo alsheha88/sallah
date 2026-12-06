@@ -1,3 +1,3 @@
 export * from "./schema/householdSchema";
-export * from "./schema/listsSchema";
+export * from "./schema/tripsSchema";
 export * from "./schema/catalogItemSchema";

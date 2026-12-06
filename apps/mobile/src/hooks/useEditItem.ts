@@ -2,9 +2,9 @@ import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import type {
 	CreateCatalogItemResponse,
-	CurrentList,
+	CurrentTrip,
 	ItemFormData,
-	ListItemResponse,
+	TripItemResponse,
 } from "@machlah/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -18,21 +18,21 @@ export const useEditItem = () => {
 			item,
 		}: {
 			data: ItemFormData;
-			item: CurrentList["listItems"][number];
+			item: CurrentTrip["items"][number];
 		}) =>
 			Promise.all([
 				apiFetch<CreateCatalogItemResponse>(`/catalog/${item.catalogItem.id}`, {
 					method: "PATCH",
 					body: { name: data.name, category: data.category },
 				}),
-				apiFetch<ListItemResponse>(`/lists/current/items/${item.id}`, {
+				apiFetch<TripItemResponse>(`/trips/current/items/${item.id}`, {
 					method: "PATCH",
 					body: { quantity: data.quantity, note: data.note },
 				}),
 			]),
 		onSuccess: () =>
 			Promise.all([
-				queryClient.invalidateQueries({ queryKey: queryKeys.currentList }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.currentTrip }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.catalog }),
 			]),
 	});

@@ -3,7 +3,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type {
 	CreateCatalogItemResponse,
 	ItemFormData,
-	ListItemResponse,
+	TripItemResponse,
 } from "@machlah/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -21,7 +21,7 @@ export const useCreateItem = () => {
 				},
 			);
 
-			return apiFetch<ListItemResponse>("/lists/current/items", {
+			return apiFetch<TripItemResponse>("/trips/current/items", {
 				method: "POST",
 				body: {
 					catalogItemId: catalogItem.id,
@@ -32,7 +32,7 @@ export const useCreateItem = () => {
 		},
 		onSuccess: () =>
 			Promise.all([
-				queryClient.invalidateQueries({ queryKey: queryKeys.currentList }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.currentTrip }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.catalog }),
 			]),
 	});

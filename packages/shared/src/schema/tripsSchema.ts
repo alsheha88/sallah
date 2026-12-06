@@ -1,17 +1,17 @@
 import z from "zod";
 import type { Category } from "./catalogItemSchema";
 
-export type CurrentListResponse = {
-	list: CurrentList | null;
+export type CurrentTripResponse = {
+	trip: CurrentTrip | null;
 };
 
-export type CurrentList = {
+export type CurrentTrip = {
 	id: string;
 	createdAt: string;
 	createdBy: {
 		name: string;
 	} | null;
-	listItems: {
+	items: {
 		id: string;
 		createdAt: string;
 		status: ItemStatus;
@@ -29,11 +29,11 @@ export type CurrentList = {
 	}[];
 };
 export type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
-export type ListItemResponse = {
-	listItem: ListItem;
+export type TripItemResponse = {
+	tripItem: TripItem;
 };
 
-export type ListItem = {
+export type TripItem = {
 	id: string;
 	createdAt: string;
 	status: ItemStatus;
@@ -42,11 +42,11 @@ export type ListItem = {
 	handledById: string | null;
 	handledAt: string | null;
 	note: string | null;
-	listId: string;
+	tripId: string;
 	catalogItemId: string;
 };
 
-export const addListItemSchema = z.object({
+export const addTripItemSchema = z.object({
 	catalogItemId: z.uuid(),
 	quantity: z
 		.number()
@@ -60,7 +60,7 @@ export const addListItemSchema = z.object({
 		.optional(),
 });
 
-export const updateListItemSchema = z.object({
+export const updateTripItemSchema = z.object({
 	quantity: z
 		.number()
 		.int()
@@ -74,5 +74,5 @@ export const updateListItemSchema = z.object({
 		.nullish(),
 });
 
-export type AddListItemData = z.infer<typeof addListItemSchema>;
-export type UpdateListItemData = z.infer<typeof updateListItemSchema>;
+export type AddTripItemData = z.infer<typeof addTripItemSchema>;
+export type UpdateTripItemData = z.infer<typeof updateTripItemSchema>;

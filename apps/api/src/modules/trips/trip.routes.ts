@@ -1,36 +1,36 @@
 import { Router } from "express";
 import {
-	addListItemController,
-	deleteListItemController,
-	getCurrentListController,
-	updateListItemController,
-} from "./lists.controller";
+	addTripItemController,
+	deleteTripItemController,
+	getCurrentTripController,
+	updateTripItemController,
+} from "./trips.controller";
 import { requireDevice } from "../../middleware/requireDevice";
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
-import { addListItemSchema, updateListItemSchema } from "@machlah/shared";
+import { addTripItemSchema, updateTripItemSchema } from "@machlah/shared";
 
 const router = Router();
 
-router.get("/current", requireDevice, getCurrentListController);
+router.get("/current", requireDevice, getCurrentTripController);
 router.post(
 	"/current/items",
 	requireDevice,
 	requireRole("OWNER", "HELPER"),
-	validate(addListItemSchema),
-	addListItemController,
+	validate(addTripItemSchema),
+	addTripItemController,
 );
 router.patch(
 	"/current/items/:itemId",
 	requireDevice,
 	requireRole("OWNER", "HELPER"),
-	validate(updateListItemSchema),
-	updateListItemController,
+	validate(updateTripItemSchema),
+	updateTripItemController,
 );
 router.delete(
 	"/current/items/:itemId",
 	requireDevice,
 	requireRole("OWNER", "HELPER"),
-	deleteListItemController,
+	deleteTripItemController,
 );
 export default router;

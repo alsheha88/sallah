@@ -2,7 +2,7 @@ import AppText from "@/components/AppText";
 import Button from "@/components/Button";
 import ItemForm from "@/components/ItemForm";
 import Screen from "@/components/Screen";
-import { useCurrentList } from "@/hooks/useCurrentList";
+import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { useCreateItem } from "@/hooks/useCreateItem";
 import { useEditItem } from "@/hooks/useEditItem";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -13,9 +13,9 @@ export default function ItemFormScreen() {
 		itemId?: string;
 	}>();
 	const router = useRouter();
-	const { data } = useCurrentList();
+	const { data } = useCurrentTrip();
 	const item = itemId
-		? data?.list?.listItems.find((i) => i.id === itemId)
+		? data?.trip?.items.find((i) => i.id === itemId)
 		: undefined;
 	const isEdit = itemId !== undefined;
 	const { mutate: addItem, error: addError, isPending: isAdding } =

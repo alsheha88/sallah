@@ -24,10 +24,10 @@ model Member {
   householdId         String
   pushTokens          PushToken[]
   catalogItemsCreated CatalogItem[]  @relation("CatalogsCreatedBy")
-  itemAdded           ListItem[]     @relation("ItemsAddedBy")
-  itemHandled         ListItem[]     @relation("ItemsHandledBy")
-  listCreated         ShoppingList[] @relation("ListsCreatedBy")
-  listClosed          ShoppingList[] @relation("ListsClosedBy")
+  itemAdded           TripItem[]     @relation("ItemsAddedBy")
+  itemHandled         TripItem[]     @relation("ItemsHandledBy")
+  tripsCreated        Trip[]         @relation("TripsCreatedBy")
+  tripsClosed         Trip[]         @relation("TripsClosedBy")
 }
 
 model Household {
@@ -36,7 +36,7 @@ model Household {
   name          String
   members       Member[]
   catalogItems  CatalogItem[]
-  shoppingLists ShoppingList[]
+  trips         Trip[]
 }
 
 enum Role {
@@ -57,7 +57,7 @@ model CatalogItem {
   category    Category
   household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
   householdId String
-  listItems   ListItem[]
+  tripItems   TripItem[]
 
   @@unique([householdId, name])
 }
@@ -76,26 +76,26 @@ enum Category {
   OTHER
 }
 
-model ShoppingList {
+model Trip {
   id          String     @id @default(uuid())
-  status      ListStatus @default(OPEN)
+  status      TripStatus @default(OPEN)
   closedAt    DateTime?
-  createdBy   Member?    @relation("ListsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   Member?    @relation("TripsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdById String?
   closedById  String?
-  closedBy    Member?    @relation("ListsClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  closedBy    Member?    @relation("TripsClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   createdAt   DateTime   @default(now())
   household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
   householdId String
-  listItems   ListItem[]
+  items       TripItem[]
 }
 
-enum ListStatus {
+enum TripStatus {
   OPEN
   DONE
 }
 
-model ListItem {
+model TripItem {
   id            String       @id @default(uuid())
   quantity      Int          @default(1)
   status        ItemStatus   @default(NEEDED)
@@ -107,12 +107,12 @@ model ListItem {
   handledAt     DateTime?
   note          String?
   needsRecheck  Boolean      @default(false)
-  listId        String
+  tripId        String
   catalogItemId String
   catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: NoAction)
-  list          ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  trip          Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  @@unique([listId, catalogItemId])
+  @@unique([tripId, catalogItemId])
 }
 
 enum ItemStatus {

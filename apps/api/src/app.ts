@@ -10,7 +10,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import { NotFoundError } from "./errors/AppErrors";
 // Routers
 import householdRouter from "./modules/households/households.routes";
-import listsRouter from "./modules/lists/list.routes";
+import tripsRouter from "./modules/trips/trip.routes";
 import catalogRouter from "./modules/catalog/catalog.routes"
 
 const app = express();
@@ -24,7 +24,7 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/households", householdRouter);
-app.use("/lists", listsRouter);
+app.use("/trips", tripsRouter);
 app.use("/catalog", catalogRouter);
 app.use((_req, _res, next) => {
 	next(new NotFoundError("Route not found"));

@@ -1,5 +1,5 @@
 import z from "zod";
-import { addListItemSchema } from "./listsSchema";
+import { addTripItemSchema } from "./tripsSchema";
 
 export type CatalogResponse = {
 	items: CatalogItem[];
@@ -43,8 +43,8 @@ export type UpdateCatalogItemData = z.infer<typeof updateCatalogItemSchema>;
 export type CreateCatalogItemData = z.infer<typeof createCatalogItemSchema>;
 
 export const itemFormSchema = createCatalogItemSchema.extend({
-	quantity: addListItemSchema.shape.quantity,
-	note: addListItemSchema.shape.note,
+	quantity: addTripItemSchema.shape.quantity,
+	note: addTripItemSchema.shape.note,
 });
 
 export type ItemFormData = z.infer<typeof itemFormSchema>;

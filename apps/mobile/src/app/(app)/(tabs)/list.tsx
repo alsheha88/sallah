@@ -3,14 +3,14 @@ import EmptyState from "@/components/EmptyState";
 import SuggestionRow from "@/components/SuggestionRow";
 import Screen from "@/components/Screen";
 import { useCatalog } from "@/hooks/useCatalog";
-import { useCurrentList } from "@/hooks/useCurrentList";
+import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList } from "react-native";
 import { ApiError } from "@/lib/api";
-import { useAddListItem } from "@/hooks/useAddListItem";
+import { useAddTripItem } from "@/hooks/useAddTripItem";
 import Composer from "@/components/Composer";
-import ListItemRow from "@/components/ListItemRow";
+import TripItemRow from "@/components/TripItemRow";
 import AddNewItemRow from "@/components/AddNewItemRow";
 import { useRouter } from "expo-router";
 
@@ -18,8 +18,8 @@ export default function List() {
 	const [text, setText] = useState("");
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
-	const { data } = useCurrentList();
-	const { mutate, error } = useAddListItem();
+	const { data } = useCurrentTrip();
+	const { mutate, error } = useAddTripItem();
 	const query = text.trim().toLowerCase();
 
 	const suggestions =
@@ -33,7 +33,7 @@ export default function List() {
 		<Screen edges={["top"]}>
 			<FlatList
 				contentContainerClassName="grow"
-				data={data?.list?.listItems ?? []}
+				data={data?.trip?.items ?? []}
 				ListEmptyComponent={
 					<EmptyState
 						title={"No open list"}
@@ -44,7 +44,7 @@ export default function List() {
 					/>
 				}
 				keyExtractor={(item) => item.id}
-				renderItem={({ item }) => <ListItemRow listItem={item} />}
+				renderItem={({ item }) => <TripItemRow tripItem={item} />}
 			/>
 			{query !== "" &&
 				suggestions.length > 0 &&
