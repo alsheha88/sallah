@@ -7,6 +7,7 @@ import { useRemoveTripItem } from "@/hooks/useRemoveTripItem";
 import QuantityStepper from "./QuantityStepper";
 import { useRouter } from "expo-router";
 import Avatar from "./Avatar";
+import { formatDay, formatDayTime, formatTime } from "@/lib/date";
 
 type TripItemRowProps = {
 	tripItem: CurrentTrip["items"][number];
@@ -17,7 +18,7 @@ export default function TripItemRow({ tripItem }: TripItemRowProps) {
 	const { mutate: removeItem, isPending: isRemoving } = useRemoveTripItem();
 	const isBusy = isUpdating || isRemoving;
 	console.log(tripItem.addedBy);
-
+	console.log(formatDayTime(tripItem.createdAt));
 	return (
 		<Pressable
 			className="px-4 py-3 flex-row gap-3 items-center bg-surface active:bg-hover"
