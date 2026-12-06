@@ -74,5 +74,11 @@ export const updateTripItemSchema = z.object({
 		.nullish(),
 });
 
+export const startTripSchema = z.object({
+	fromTripId: z.uuid().optional(),
+});
+
+export type StartTripData = z.infer<typeof startTripSchema>;
+
 export type AddTripItemData = z.infer<typeof addTripItemSchema>;
 export type UpdateTripItemData = z.infer<typeof updateTripItemSchema>;

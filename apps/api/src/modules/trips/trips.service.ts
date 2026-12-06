@@ -1,7 +1,22 @@
-import type { AddTripItemData, UpdateTripItemData } from "@machlah/shared";
+import type {
+	AddTripItemData,
+	StartTripData,
+	UpdateTripItemData,
+} from "@machlah/shared";
 import { prisma } from "../../lib/prisma";
 import type { CurrentMember } from "../../types/express";
-import { NotFoundError } from "../../errors/AppErrors";
+import { ConflictError, NotFoundError } from "../../errors/AppErrors";
+import type { Trip } from "../../generated/prisma/client";
+
+const ensureItemInOpenTrip = async (member: CurrentMember, itemId: string) => {
+	const tripItem = await prisma.tripItem.findFirst({
+		where: {
+			id: itemId,
+			trip: { householdId: member.householdId, status: "OPEN" },
+		},
+	});
+	if (!tripItem) throw new NotFoundError("No item was found");
+};
 
 export const getCurrentTripService = async (member: CurrentMember) => {
 	return await prisma.trip.findFirst({
@@ -45,26 +60,20 @@ export const addTripItemService = async (
 		},
 	});
 	if (!catalogItem) throw new NotFoundError("Catalog item not found");
-	return await prisma.$transaction(async (tx) => {
-		let trip = await tx.trip.findFirst({
-			where: { householdId: member.householdId, status: "OPEN" },
-		});
-		if (!trip) {
-			trip = await tx.trip.create({
-				data: { createdById: member.id, householdId: member.householdId },
-			});
-		}
-		const tripItem = await tx.tripItem.create({
-			data: {
-				tripId: trip.id,
-				catalogItemId: data.catalogItemId,
-				quantity: data.quantity,
-				addedById: member.id,
-				note: data.note || null,
-			},
-		});
 
-		return tripItem;
+	const trip = await prisma.trip.findFirst({
+		where: { householdId: member.householdId, status: "OPEN" },
+	});
+	if (!trip) throw new NotFoundError("Start a trip first");
+
+	return await prisma.tripItem.create({
+		data: {
+			tripId: trip.id,
+			catalogItemId: data.catalogItemId,
+			quantity: data.quantity,
+			addedById: member.id,
+			note: data.note || null,
+		},
 	});
 };
 
@@ -91,12 +100,46 @@ export const deleteTripItemService = async (
 		where: { id: itemId },
 	});
 };
-const ensureItemInOpenTrip = async (member: CurrentMember, itemId: string) => {
-	const tripItem = await prisma.tripItem.findFirst({
-		where: {
-			id: itemId,
-			trip: { householdId: member.householdId, status: "OPEN" },
-		},
+
+export const startTripService = async (
+	member: CurrentMember,
+	data: StartTripData,
+) => {
+	return await prisma.$transaction(async (tx) => {
+		const existingTrip = await tx.trip.findFirst({
+			where: { householdId: member.householdId, status: "OPEN" },
+		});
+		if (existingTrip) throw new ConflictError("A trip is already open");
+		const trip = await tx.trip.create({
+			data: { createdById: member.id, householdId: member.householdId },
+		});
+		if (data.fromTripId) {
+			const oldTrip = await tx.trip.findFirst({
+				where: {
+					householdId: member.householdId,
+					id: data.fromTripId,
+					status: "DONE",
+				},
+				select: {
+					items: {
+						where: { catalogItem: { archived: false } },
+						select: { quantity: true, note: true, catalogItemId: true },
+					},
+				},
+			});
+			if (!oldTrip) throw new NotFoundError("Trip not found");
+
+			await tx.tripItem.createMany({
+				data: oldTrip.items.map((item) => ({
+					quantity: item.quantity,
+					catalogItemId: item.catalogItemId,
+					note: item.note,
+					tripId: trip.id,
+					addedById: member.id,
+				})),
+			});
+		}
+
+		return trip.id;
 	});
-	if (!tripItem) throw new NotFoundError("No item was found");
 };

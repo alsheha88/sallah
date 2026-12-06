@@ -3,16 +3,28 @@ import {
 	addTripItemController,
 	deleteTripItemController,
 	getCurrentTripController,
+	startTripController,
 	updateTripItemController,
 } from "./trips.controller";
 import { requireDevice } from "../../middleware/requireDevice";
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
-import { addTripItemSchema, updateTripItemSchema } from "@machlah/shared";
+import {
+	addTripItemSchema,
+	startTripSchema,
+	updateTripItemSchema,
+} from "@machlah/shared";
 
 const router = Router();
 
 router.get("/current", requireDevice, getCurrentTripController);
+router.post(
+	"/",
+	requireDevice,
+	requireRole("OWNER", "HELPER"),
+	validate(startTripSchema),
+	startTripController,
+);
 router.post(
 	"/current/items",
 	requireDevice,

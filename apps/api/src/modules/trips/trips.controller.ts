@@ -3,12 +3,14 @@ import {
 	addTripItemService,
 	deleteTripItemService,
 	getCurrentTripService,
+	startTripService,
 	updateTripItemService,
 } from "./trips.service";
 import { getMember } from "../../middleware/requireDevice";
 import {
 	addTripItemSchema,
 	type AddTripItemData,
+	type StartTripData,
 	type UpdateTripItemData,
 } from "@machlah/shared";
 import { NotFoundError } from "../../errors/AppErrors";
@@ -56,4 +58,16 @@ export const deleteTripItemController: RequestHandler<
 	await deleteTripItemService(member, itemId);
 
 	res.status(204).send();
+};
+
+export const startTripController: RequestHandler<
+	{},
+	unknown,
+	StartTripData
+> = async (req, res) => {
+	const member = getMember(req);
+	await startTripService(member, req.body);
+	const trip = await getCurrentTripService(member);
+
+	res.status(201).json({ trip });
 };
