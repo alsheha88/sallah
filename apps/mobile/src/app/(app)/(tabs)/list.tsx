@@ -6,7 +6,7 @@ import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList } from "react-native";
+import { FlatList, View } from "react-native";
 import { ApiError } from "@/lib/api";
 import { useAddTripItem } from "@/hooks/useAddTripItem";
 import Composer from "@/components/Composer";
@@ -18,6 +18,7 @@ import { useCancelTrip } from "@/hooks/useCancelTrip";
 import TopBar from "@/components/TopBar";
 import NoTrip from "@/components/NoTrip";
 import { formatDayTime } from "@/lib/date";
+import Button from "@/components/Button";
 
 export default function List() {
 	const [text, setText] = useState("");
@@ -26,7 +27,7 @@ export default function List() {
 	const { data: tripHistory } = useTripHistory();
 	const { data: currentTrip, isPending: isLoadingCurrentTrip } =
 		useCurrentTrip();
-	const { mutate: cancelTrip } = useCancelTrip();
+	const { mutate: cancelTrip, isPending: isCancelling } = useCancelTrip();
 	const { mutate: addItem, error } = useAddTripItem();
 	const query = text.trim().toLowerCase();
 
@@ -60,13 +61,21 @@ export default function List() {
 				contentContainerClassName="grow"
 				data={currentTrip?.trip?.items ?? []}
 				ListEmptyComponent={
-					<EmptyState
-						title={"No open list"}
-						message={
-							"Add an item to start a new trip. Everyone in the house sees the same list."
-						}
-						icon={ShoppingBasket}
-					/>
+					<View className="flex-1 justify-center px-4 gap-4">
+						<EmptyState
+							title={"Add the first item"}
+							message={
+								"Type below or pick from Items. Started by mistake? You can cancel while the list is empty."
+							}
+							icon={ShoppingBasket}
+						/>
+						<Button
+							label="Cancel trip"
+							variant="secondary"
+							onPress={() => cancelTrip()}
+							isLoading={isCancelling}
+						/>
+					</View>
 				}
 				keyExtractor={(item) => item.id}
 				renderItem={({ item }) => <TripItemRow tripItem={item} />}
