@@ -17,7 +17,7 @@ import { useTripHistory } from "@/hooks/useTripHistory";
 import { useCancelTrip } from "@/hooks/useCancelTrip";
 import TopBar from "@/components/TopBar";
 import NoTrip from "@/components/NoTrip";
-import { formatDayTime } from "@/lib/date";
+import { formatDay, formatTime, isToday } from "@/lib/date";
 import Button from "@/components/Button";
 
 export default function List() {
@@ -30,6 +30,9 @@ export default function List() {
 	const { mutate: cancelTrip, isPending: isCancelling } = useCancelTrip();
 	const { mutate: addItem, error } = useAddTripItem();
 	const query = text.trim().toLowerCase();
+	const noTripSubtitle = tripHistory?.trips[0]
+		? `Last trip finished ${formatDay(tripHistory.trips[0].closedAt)}`
+		: undefined;
 
 	if (isLoadingCurrentTrip)
 		return (
@@ -40,10 +43,18 @@ export default function List() {
 	if (!currentTrip?.trip)
 		return (
 			<Screen edges={["top"]}>
-				<TopBar title={"Our list"} />
+				<TopBar title={"Our list"} subtitle={noTripSubtitle} />
 				<NoTrip />
 			</Screen>
 		);
+	const trip = currentTrip.trip;
+	const itemCount =
+		trip.items.length === 1 ? "1 item" : `${trip.items.length} items`;
+	const started = isToday(trip.createdAt)
+		? `Started today at ${formatTime(trip.createdAt)}`
+		: `Started ${formatDay(trip.createdAt)} at ${formatTime(trip.createdAt)}`;
+	const startedBy = trip.createdBy ? ` by ${trip.createdBy.name}` : "";
+	const openTripSubtitle = `${started}${startedBy} · ${itemCount}`;
 	const suggestions =
 		catalog?.items
 			.filter((item) => item.name.toLowerCase().includes(query))
@@ -55,7 +66,7 @@ export default function List() {
 		<Screen edges={["top"]} className="gap-4">
 			<TopBar
 				title="Our list"
-				subtitle={`started ${formatDayTime(currentTrip.trip.createdAt)}`}
+				subtitle={openTripSubtitle}
 			/>
 			<FlatList
 				contentContainerClassName="grow"
