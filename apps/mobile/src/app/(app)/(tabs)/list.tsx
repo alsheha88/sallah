@@ -13,15 +13,36 @@ import Composer from "@/components/Composer";
 import TripItemRow from "@/components/TripItemRow";
 import AddNewItemRow from "@/components/AddNewItemRow";
 import { useRouter } from "expo-router";
+import { useTripHistory } from "@/hooks/useTripHistory";
+import { useCancelTrip } from "@/hooks/useCancelTrip";
+import TopBar from "@/components/TopBar";
+import NoTrip from "@/components/NoTrip";
+import { formatDayTime } from "@/lib/date";
 
 export default function List() {
 	const [text, setText] = useState("");
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
-	const { data } = useCurrentTrip();
-	const { mutate, error } = useAddTripItem();
+	const { data: tripHistory } = useTripHistory();
+	const { data: currentTrip, isPending: isLoadingCurrentTrip } =
+		useCurrentTrip();
+	const { mutate: cancelTrip } = useCancelTrip();
+	const { mutate: addItem, error } = useAddTripItem();
 	const query = text.trim().toLowerCase();
 
+	if (isLoadingCurrentTrip)
+		return (
+			<Screen edges={["top"]}>
+				<TopBar title={"Our list"} />
+			</Screen>
+		);
+	if (!currentTrip?.trip)
+		return (
+			<Screen edges={["top"]}>
+				<TopBar title={"Our list"} />
+				<NoTrip />
+			</Screen>
+		);
 	const suggestions =
 		catalog?.items
 			.filter((item) => item.name.toLowerCase().includes(query))
@@ -30,10 +51,14 @@ export default function List() {
 		catalog?.items.some((item) => item.name.toLowerCase() === query) ?? false;
 
 	return (
-		<Screen edges={["top"]}>
+		<Screen edges={["top"]} className="gap-4">
+			<TopBar
+				title="Our list"
+				subtitle={`started ${formatDayTime(currentTrip.trip.createdAt)}`}
+			/>
 			<FlatList
 				contentContainerClassName="grow"
-				data={data?.trip?.items ?? []}
+				data={currentTrip?.trip?.items ?? []}
 				ListEmptyComponent={
 					<EmptyState
 						title={"No open list"}
@@ -52,7 +77,7 @@ export default function List() {
 					<SuggestionRow
 						item={item}
 						onSelect={(item) => {
-							mutate({ catalogItemId: item.id, quantity: 1 });
+							addItem({ catalogItemId: item.id, quantity: 1 });
 							setText("");
 						}}
 						key={item.id}
