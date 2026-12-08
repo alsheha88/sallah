@@ -6,7 +6,7 @@ import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, SectionList, View } from "react-native";
 import { ApiError } from "@/lib/api";
 import { useAddTripItem } from "@/hooks/useAddTripItem";
 import Composer from "@/components/Composer";
@@ -19,6 +19,9 @@ import TopBar from "@/components/TopBar";
 import NoTrip from "@/components/NoTrip";
 import { formatDay, formatTime, isToday } from "@/lib/date";
 import Button from "@/components/Button";
+import { CATEGORIES } from "@machlah/shared";
+import { CATEGORY_LABELS } from "@/constants/categories";
+import SectionHeader from "@/components/SectionHeader";
 
 export default function List() {
 	const [text, setText] = useState("");
@@ -62,15 +65,19 @@ export default function List() {
 	const exactMatch =
 		catalog?.items.some((item) => item.name.toLowerCase() === query) ?? false;
 
+	const sections = CATEGORIES.map((category) => {
+		return {
+			title: CATEGORY_LABELS[category],
+			data: trip.items.filter((i) => i.catalogItem.category === category),
+		};
+	}).filter((section) => section.data.length > 0);
+
 	return (
 		<Screen edges={["top"]} className="gap-4">
-			<TopBar
-				title="Our list"
-				subtitle={openTripSubtitle}
-			/>
-			<FlatList
+			<TopBar title="Our list" subtitle={openTripSubtitle} />
+			<SectionList
 				contentContainerClassName="grow"
-				data={currentTrip?.trip?.items ?? []}
+				sections={sections}
 				ListEmptyComponent={
 					<View className="flex-1 justify-center px-4 gap-4">
 						<EmptyState
@@ -89,6 +96,10 @@ export default function List() {
 					</View>
 				}
 				keyExtractor={(item) => item.id}
+				renderSectionHeader={({ section }) => (
+					<SectionHeader title={section.title} count={section.data.length} />
+				)}
+				stickySectionHeadersEnabled={false}
 				renderItem={({ item }) => <TripItemRow tripItem={item} />}
 			/>
 			{query !== "" &&
