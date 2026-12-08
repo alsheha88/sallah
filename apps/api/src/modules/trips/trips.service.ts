@@ -16,6 +16,8 @@ const ensureItemInOpenTrip = async (member: CurrentMember, itemId: string) => {
 		},
 	});
 	if (!tripItem) throw new NotFoundError("No item was found");
+
+	return tripItem;
 };
 
 export const getCurrentTripService = async (member: CurrentMember) => {
@@ -82,12 +84,21 @@ export const updateTripItemService = async (
 	itemId: string,
 	data: UpdateTripItemData,
 ) => {
-	await ensureItemInOpenTrip(member, itemId);
+	const { status } = await ensureItemInOpenTrip(member, itemId);
+	const wasMarked = status !== "NEEDED";
 	return await prisma.tripItem.update({
 		where: { id: itemId },
 		data: {
 			...(data.quantity !== undefined ? { quantity: data.quantity } : {}),
 			...(data.note !== undefined ? { note: data.note || null } : {}),
+			...(wasMarked
+				? {
+						status: "NEEDED",
+						needsRecheck: true,
+						handledById: null,
+						handledAt: null,
+					}
+				: {}),
 		},
 	});
 };
@@ -95,7 +106,8 @@ export const deleteTripItemService = async (
 	member: CurrentMember,
 	itemId: string,
 ) => {
-	await ensureItemInOpenTrip(member, itemId);
+	const { status } = await ensureItemInOpenTrip(member, itemId);
+	if (status !== "NEEDED") throw new ConflictError("The driver already marked this item")
 	await prisma.tripItem.delete({
 		where: { id: itemId },
 	});
