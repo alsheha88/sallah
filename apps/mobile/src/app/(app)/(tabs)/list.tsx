@@ -24,12 +24,16 @@ import { CATEGORY_LABELS } from "@/constants/categories";
 import SectionHeader from "@/components/SectionHeader";
 
 export default function List() {
+	const [isPulling, setIsPulling] = useState(false);
 	const [text, setText] = useState("");
 	const router = useRouter();
 	const { data: catalog } = useCatalog();
 	const { data: tripHistory } = useTripHistory();
-	const { data: currentTrip, isPending: isLoadingCurrentTrip } =
-		useCurrentTrip();
+	const {
+		data: currentTrip,
+		isPending: isLoadingCurrentTrip,
+		refetch,
+	} = useCurrentTrip();
 	const { mutate: cancelTrip, isPending: isCancelling } = useCancelTrip();
 	const { mutate: addItem, error } = useAddTripItem();
 	const query = text.trim().toLowerCase();
@@ -101,6 +105,12 @@ export default function List() {
 				)}
 				stickySectionHeadersEnabled={false}
 				renderItem={({ item }) => <TripItemRow tripItem={item} />}
+				onRefresh={async () => {
+					setIsPulling(true);
+					await refetch();
+					setIsPulling(false);
+				}}
+				refreshing={isPulling}
 			/>
 			{query !== "" &&
 				suggestions.length > 0 &&

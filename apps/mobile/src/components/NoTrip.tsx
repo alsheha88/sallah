@@ -1,4 +1,4 @@
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import EmptyState from "./EmptyState";
 import { ShoppingBasket } from "lucide-react-native";
 import Button from "./Button";
@@ -6,18 +6,33 @@ import { useStartTrip } from "@/hooks/useStartTrip";
 import { useTripHistory } from "@/hooks/useTripHistory";
 import AppText from "./AppText";
 import TripRow from "./TripRow";
+import { useCurrentTrip } from "@/hooks/useCurrentTrip";
+import { useState } from "react";
 
 export default function NoTrip() {
+	const [isPulling, setIsPulling] = useState(false);
+	const { refetch: refetchCurrentTrip } = useCurrentTrip();
 	const {
 		mutate: startTrip,
 		isPending: isStarting,
 		error: startTripError,
 	} = useStartTrip();
-	const { data: tripHistory } = useTripHistory();
+	const { data: tripHistory, refetch: refetchTripHistory } = useTripHistory();
 	const trips = tripHistory?.trips ?? [];
 
 	return (
-		<ScrollView contentContainerClassName="grow gap-4">
+		<ScrollView
+			contentContainerClassName="grow gap-4"
+			refreshControl={
+				<RefreshControl
+					refreshing={isPulling}
+					onRefresh={async () => {
+						setIsPulling(true);
+						await Promise.all([refetchCurrentTrip(), refetchTripHistory()]);
+						setIsPulling(false);
+					}}
+				/>
+			}>
 			<View className="flex-1 justify-center items-center px-4">
 				<EmptyState
 					title={"No trip right now"}
@@ -28,7 +43,7 @@ export default function NoTrip() {
 				/>
 				<Button
 					label={"Start new trip"}
-                    className="self-stretch"
+					className="self-stretch"
 					onPress={() => startTrip({})}
 					isLoading={isStarting}
 				/>
