@@ -1,5 +1,5 @@
 import z from "zod";
-import type { Category } from "./catalogItemSchema";
+import type { Category, ItemStatus } from "./catalogItemSchema";
 
 export type Role = "OWNER" | "HELPER" | "SHOPPER";
 
@@ -19,6 +19,7 @@ export type CurrentTrip = {
 		status: ItemStatus;
 		quantity: number;
 		note: string | null;
+		needsRecheck: boolean;
 		addedBy: {
 			name: string;
 			role: Role;
@@ -31,7 +32,6 @@ export type CurrentTrip = {
 		};
 	}[];
 };
-export type ItemStatus = "NEEDED" | "TAKEN" | "UNAVAILABLE";
 export type TripItemResponse = {
 	tripItem: TripItem;
 };

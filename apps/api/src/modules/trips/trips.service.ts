@@ -35,6 +35,7 @@ export const getCurrentTripService = async (member: CurrentMember) => {
 					note: true,
 					status: true,
 					createdAt: true,
+					needsRecheck: true,
 					catalogItem: {
 						select: {
 							id: true,
@@ -224,7 +225,7 @@ export const finishTripService = async (member: CurrentMember) => {
 	});
 	if (!openTrip) throw new NotFoundError("No open trip");
 
-	 await prisma.$transaction(async (tx) => {
+	await prisma.$transaction(async (tx) => {
 		await tx.tripItem.updateMany({
 			where: { tripId: openTrip.id, status: "NEEDED" },
 			data: {
