@@ -49,6 +49,22 @@ export type TripItem = {
 	catalogItemId: string;
 };
 
+export type MarkItemResponse = {
+	tripItem: {
+		catalogItemId: string;
+		quantity: number;
+		note: string | null;
+		status: ItemStatus;
+		id: string;
+		createdAt: string;
+		addedById: string | null;
+		handledById: string | null;
+		handledAt: string | null;
+		needsRecheck: boolean;
+		tripId: string;
+	};
+};
+
 export const addTripItemSchema = z.object({
 	catalogItemId: z.uuid(),
 	quantity: z

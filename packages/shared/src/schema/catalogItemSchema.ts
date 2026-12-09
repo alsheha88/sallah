@@ -5,6 +5,10 @@ export type CatalogResponse = {
 	items: CatalogItem[];
 };
 
+export const ITEM_STATUSES = ["NEEDED", "TAKEN", "UNAVAILABLE"] as const;
+
+export type ItemStatus = (typeof ITEM_STATUSES)[number];
+
 export type CatalogItem = {
 	name: string;
 	id: string;
@@ -37,6 +41,11 @@ export const createCatalogItemSchema = z.object({
 	category: z.enum(CATEGORIES, { error: "Choose a shop section" }),
 });
 
+export const markItemSchema = z.object({
+	status: z.enum(ITEM_STATUSES),
+});
+
+export type MarkItemData = z.infer<typeof markItemSchema>;
 export const updateCatalogItemSchema = createCatalogItemSchema;
 
 export type UpdateCatalogItemData = z.infer<typeof updateCatalogItemSchema>;

@@ -3,8 +3,10 @@ import {
 	addTripItemController,
 	cancelTripController,
 	deleteTripItemController,
+	finishTripController,
 	getCurrentTripController,
 	getTripHistoryController,
+	markTripItemController,
 	startTripController,
 	updateTripItemController,
 } from "./trips.controller";
@@ -13,6 +15,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
 import {
 	addTripItemSchema,
+	markItemSchema,
 	startTripSchema,
 	updateTripItemSchema,
 } from "@machlah/shared";
@@ -20,7 +23,7 @@ import {
 const router = Router();
 
 router.get("/current", requireDevice, getCurrentTripController);
-router.get("/history", requireDevice, getTripHistoryController)
+router.get("/history", requireDevice, getTripHistoryController);
 router.post(
 	"/",
 	requireDevice,
@@ -41,6 +44,19 @@ router.patch(
 	requireRole("OWNER", "HELPER"),
 	validate(updateTripItemSchema),
 	updateTripItemController,
+);
+router.patch(
+	"/current/items/:itemId/status",
+	requireDevice,
+	requireRole("SHOPPER"),
+	validate(markItemSchema),
+	markTripItemController,
+);
+router.post(
+	"/current/finish",
+	requireDevice,
+	requireRole("SHOPPER", "OWNER"),
+	finishTripController,
 );
 router.delete(
 	"/current",

@@ -3,8 +3,10 @@ import {
 	addTripItemService,
 	cancelTripService,
 	deleteTripItemService,
+	finishTripService,
 	getCurrentTripService,
 	getTripHistoryService,
+	markTripItemService,
 	startTripService,
 	updateTripItemService,
 } from "./trips.service";
@@ -12,6 +14,7 @@ import { getMember } from "../../middleware/requireDevice";
 import {
 	addTripItemSchema,
 	type AddTripItemData,
+	type MarkItemData,
 	type StartTripData,
 	type UpdateTripItemData,
 } from "@machlah/shared";
@@ -86,4 +89,24 @@ export const getTripHistoryController: RequestHandler = async (req, res) => {
 	const trips = await getTripHistoryService(member);
 
 	res.status(200).json({ trips });
+};
+
+export const markTripItemController: RequestHandler<
+	{ itemId: string },
+	unknown,
+	MarkItemData
+> = async (req, res) => {
+	const member = getMember(req);
+	const itemId = req.params.itemId;
+
+	const tripItem = await markTripItemService(member, itemId, req.body);
+
+	res.status(200).json({ tripItem });
+};
+
+export const finishTripController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	await finishTripService(member);
+
+	res.status(204).send();
 };

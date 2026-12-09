@@ -1,5 +1,6 @@
 import type {
 	AddTripItemData,
+	MarkItemData,
 	StartTripData,
 	UpdateTripItemData,
 } from "@machlah/shared";
@@ -107,7 +108,8 @@ export const deleteTripItemService = async (
 	itemId: string,
 ) => {
 	const { status } = await ensureItemInOpenTrip(member, itemId);
-	if (status !== "NEEDED") throw new ConflictError("The driver already marked this item")
+	if (status !== "NEEDED")
+		throw new ConflictError("The driver already marked this item");
 	await prisma.tripItem.delete({
 		where: { id: itemId },
 	});
@@ -195,4 +197,49 @@ export const getTripHistoryService = async (member: CurrentMember) => {
 	});
 
 	return tripHistory;
+};
+
+export const markTripItemService = async (
+	member: CurrentMember,
+	itemId: string,
+	data: MarkItemData,
+) => {
+	await ensureItemInOpenTrip(member, itemId);
+	const isUndo = data.status === "NEEDED";
+
+	return await prisma.tripItem.update({
+		where: { id: itemId },
+		data: {
+			status: data.status,
+			handledById: isUndo ? null : member.id,
+			handledAt: isUndo ? null : new Date(),
+			needsRecheck: false,
+		},
+	});
+};
+
+export const finishTripService = async (member: CurrentMember) => {
+	const openTrip = await prisma.trip.findFirst({
+		where: { householdId: member.householdId, status: "OPEN" },
+	});
+	if (!openTrip) throw new NotFoundError("No open trip");
+
+	 await prisma.$transaction(async (tx) => {
+		await tx.tripItem.updateMany({
+			where: { tripId: openTrip.id, status: "NEEDED" },
+			data: {
+				status: "UNAVAILABLE",
+				handledById: member.id,
+				handledAt: new Date(),
+			},
+		});
+		await tx.trip.updateMany({
+			where: { id: openTrip.id, status: "OPEN" },
+			data: {
+				status: "DONE",
+				closedById: member.id,
+				closedAt: new Date(),
+			},
+		});
+	});
 };
