@@ -101,7 +101,14 @@ export default function List() {
 				}
 				keyExtractor={(item) => item.id}
 				renderSectionHeader={({ section }) => (
-					<SectionHeader title={section.title} count={section.data.length} />
+					<SectionHeader
+						title={section.title}
+						detail={
+							section.data.length === 1
+								? "1 item"
+								: `${section.data.length} items`
+						}
+					/>
 				)}
 				stickySectionHeadersEnabled={false}
 				renderItem={({ item }) => <TripItemRow tripItem={item} />}
