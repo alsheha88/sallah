@@ -1,11 +1,15 @@
+import { useMe } from "@/hooks/useMe";
 import { useToken } from "@/theme/useToken";
 import { Tabs } from "expo-router";
-import { ShoppingCart, List, Star, Home } from "lucide-react-native";
+import { ShoppingCart, List, Home, Package } from "lucide-react-native";
 export default function TabsLayout() {
+	const { data, isPending } = useMe();
 	const active = useToken("--brand-primary");
 	const inactive = useToken("--text-tertiary");
 	const backgroundColor = useToken("--bg-surface");
 	const borderTopColor = useToken("--border-subtle");
+	if (isPending) return null;
+	const member = data?.member;
 	return (
 		<Tabs
 			screenOptions={{
@@ -21,14 +25,15 @@ export default function TabsLayout() {
 					tabBarIcon: ({ focused, color, size }) => {
 						return <List size={24} color={color} />;
 					},
+					href: member?.role === "SHOPPER" ? null : undefined,
 				}}
 			/>
 			<Tabs.Screen
 				name="usual"
 				options={{
-					title: "Usual",
+					title: "Items",
 					tabBarIcon: ({ focused, color, size }) => {
-						return <Star size={24} color={color} />;
+						return <Package size={24} color={color} />;
 					},
 				}}
 			/>
