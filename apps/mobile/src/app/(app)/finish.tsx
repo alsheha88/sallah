@@ -1,11 +1,11 @@
 import AppText from "@/components/AppText";
+import FinishTripForm from "@/components/FinishTripForm";
 import Screen from "@/components/Screen";
-import { View } from "react-native";
 
 export default function Finish() {
 	return (
-		<Screen>
-=			<AppText variant="body-m">Finish</AppText>
+		<Screen edges={["bottom"]} scroll >
+			<FinishTripForm />
 		</Screen>
 	);
 }
