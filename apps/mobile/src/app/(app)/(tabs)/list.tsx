@@ -6,7 +6,7 @@ import { useCatalog } from "@/hooks/useCatalog";
 import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, SectionList, View } from "react-native";
+import { SectionList, View } from "react-native";
 import { ApiError } from "@/lib/api";
 import { useAddTripItem } from "@/hooks/useAddTripItem";
 import Composer from "@/components/Composer";
@@ -22,6 +22,7 @@ import Button from "@/components/Button";
 import { CATEGORIES } from "@machlah/shared";
 import { CATEGORY_LABELS } from "@/constants/categories";
 import SectionHeader from "@/components/SectionHeader";
+import { startedLine } from "@/lib/trip";
 
 export default function List() {
 	const [isPulling, setIsPulling] = useState(false);
@@ -57,11 +58,7 @@ export default function List() {
 	const trip = currentTrip.trip;
 	const itemCount =
 		trip.items.length === 1 ? "1 item" : `${trip.items.length} items`;
-	const started = isToday(trip.createdAt)
-		? `Started today at ${formatTime(trip.createdAt)}`
-		: `Started ${formatDay(trip.createdAt)} at ${formatTime(trip.createdAt)}`;
-	const startedBy = trip.createdBy ? ` by ${trip.createdBy.name}` : "";
-	const openTripSubtitle = `${started}${startedBy} · ${itemCount}`;
+	const openTripSubtitle = `${startedLine(trip)} · ${itemCount}`;
 	const suggestions =
 		catalog?.items
 			.filter((item) => item.name.toLowerCase().includes(query))
