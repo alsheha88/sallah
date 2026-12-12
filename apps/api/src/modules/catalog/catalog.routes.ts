@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
 	createCatalogItemController,
 	getCatalogController,
+	getUsualCatalogItemsController,
 	updateCatalogItemController,
 } from "./catalog.controller";
 import { requireDevice } from "../../middleware/requireDevice";
@@ -22,6 +23,7 @@ router.post(
 	validate(createCatalogItemSchema),
 	createCatalogItemController,
 );
+router.get("/usual", requireDevice, getUsualCatalogItemsController);
 router.patch(
 	"/:itemId",
 	requireDevice,

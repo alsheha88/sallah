@@ -89,3 +89,39 @@ export const updateCatalogItemService = async (
 
 	return catalogItem;
 };
+
+export const getUsualCatalogItemsService = async (member: CurrentMember) => {
+	const trips = await prisma.trip.findMany({
+		where: { householdId: member.householdId, status: "DONE" },
+		orderBy: { closedAt: "desc" },
+		take: 10,
+		select: { id: true },
+	});
+	const doneTrips = trips.map((trip) => trip.id);
+	const frequentList = await prisma.tripItem.groupBy({
+		by: ["catalogItemId"],
+		where: { tripId: { in: doneTrips }, status: "TAKEN" },
+		having: {
+			catalogItemId: { _count: { gte: 3 } },
+		},
+	});
+	const frequentIds = frequentList.map((item) => item.catalogItemId);
+
+	const items = await prisma.catalogItem.findMany({
+		where: {
+			householdId: member.householdId,
+			archived: false,
+			OR: [{ pinned: true }, { id: { in: frequentIds } }],
+		},
+		select: {
+			id: true,
+			name: true,
+			category: true,
+			imageUrl: true,
+			pinned: true,
+		},
+		orderBy: { name: "asc" },
+	});
+
+	return items;
+};

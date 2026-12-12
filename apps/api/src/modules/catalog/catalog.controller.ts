@@ -3,6 +3,7 @@ import { getMember } from "../../middleware/requireDevice";
 import {
 	createCatalogItemService,
 	getCatalogService,
+	getUsualCatalogItemsService,
 	updateCatalogItemService,
 } from "./catalog.service";
 import type {
@@ -40,4 +41,14 @@ export const updateCatalogItemController: RequestHandler<
 	const catalogItem = await updateCatalogItemService(member, itemId, req.body);
 
 	res.status(200).json({ catalogItem });
+};
+
+export const getUsualCatalogItemsController: RequestHandler = async (
+	req,
+	res,
+) => {
+	const member = getMember(req);
+	const items = await getUsualCatalogItemsService(member);
+
+	res.status(200).json({ items });
 };
