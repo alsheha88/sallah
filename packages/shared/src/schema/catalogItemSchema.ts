@@ -14,6 +14,7 @@ export type CatalogItem = {
 	id: string;
 	imageUrl: string | null;
 	category: Category;
+	pinned: boolean;
 };
 
 export const CATEGORIES = [
@@ -39,6 +40,7 @@ export const createCatalogItemSchema = z.object({
 		.min(1, "This field is required")
 		.max(40, "Item name cannot be more than 40 characters"),
 	category: z.enum(CATEGORIES, { error: "Choose a shop section" }),
+	pinned: z.boolean().optional(),
 });
 
 export const markItemSchema = z.object({

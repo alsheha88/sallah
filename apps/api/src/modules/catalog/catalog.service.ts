@@ -25,7 +25,13 @@ const ensureNameAvailable = async (
 export const getCatalogService = async (member: CurrentMember) => {
 	return await prisma.catalogItem.findMany({
 		where: { householdId: member.householdId, archived: false },
-		select: { id: true, name: true, category: true, imageUrl: true },
+		select: {
+			id: true,
+			name: true,
+			category: true,
+			imageUrl: true,
+			pinned: true,
+		},
 		orderBy: { name: "asc" },
 	});
 };
@@ -42,7 +48,13 @@ export const createCatalogItemService = async (
 			householdId: member.householdId,
 			createdById: member.id,
 		},
-		select: { id: true, name: true, imageUrl: true, category: true },
+		select: {
+			id: true,
+			name: true,
+			imageUrl: true,
+			category: true,
+			pinned: true,
+		},
 	});
 
 	return catalogItem;
@@ -64,8 +76,15 @@ export const updateCatalogItemService = async (
 		data: {
 			name: data.name,
 			category: data.category,
+			...(data.pinned !== undefined ? { pinned: data.pinned } : {}),
 		},
-		select: { id: true, name: true, category: true, imageUrl: true },
+		select: {
+			id: true,
+			name: true,
+			category: true,
+			imageUrl: true,
+			pinned: true,
+		},
 	});
 
 	return catalogItem;
