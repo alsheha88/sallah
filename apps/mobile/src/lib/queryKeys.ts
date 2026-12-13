@@ -4,4 +4,5 @@ export const queryKeys = {
 	currentTrip: ["currentTrip"],
 	catalog: ["catalog"],
 	tripHistory: ["tripHistory"],
+	usual: ["usual"]
 } as const;

@@ -12,6 +12,7 @@ export const useFinishTrip = () => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.currentTrip }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.tripHistory }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.usual }),
 			]),
 	});
 };

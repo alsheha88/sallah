@@ -34,6 +34,7 @@ export const useEditItem = () => {
 			Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.currentTrip }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.catalog }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.usual }),
 			]),
 	});
 };
