@@ -115,11 +115,13 @@ export default function Items() {
 					/>
 				)}
 				ListEmptyComponent={
-					<View className="flex-1 justify-center px-4 gap-4">
+					<View className="flex-1 justify-center px-4">
 						<EmptyState
-							title={"Add the first item"}
+							title={view === "usual" ? "Nothing in Usual yet" : "No items yet"}
 							message={
-								"Type below or pick from Items. Started by mistake? You can cancel while the list is empty."
+								view === "usual"
+									? "Pin items, or finish a few trips, and your regular items show up here."
+									: "Items you add to a trip are saved here."
 							}
 							icon={ShoppingBasket}
 						/>

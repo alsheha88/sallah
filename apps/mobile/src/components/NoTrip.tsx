@@ -6,10 +6,12 @@ import { useStartTrip } from "@/hooks/useStartTrip";
 import { useTripHistory } from "@/hooks/useTripHistory";
 import AppText from "./AppText";
 import TripRow from "./TripRow";
+import { useRouter } from "expo-router";
 import { useCurrentTrip } from "@/hooks/useCurrentTrip";
 import { useState } from "react";
 
 export default function NoTrip() {
+	const router = useRouter();
 	const [isPulling, setIsPulling] = useState(false);
 	const { refetch: refetchCurrentTrip } = useCurrentTrip();
 	const {
@@ -64,7 +66,11 @@ export default function NoTrip() {
 						</AppText>
 					</View>
 					{trips.map((trip) => (
-						<TripRow key={trip.id} trip={trip} />
+						<TripRow
+							key={trip.id}
+							trip={trip}
+							onPress={() => router.push(`/home/trips/${trip.id}`)}
+						/>
 					))}
 				</View>
 			)}
