@@ -65,8 +65,21 @@ export type MeResponse = {
 		householdId: string;
 	};
 	household: {
-		joinCode?: string;
+		joinCode: string;
 		id: string;
 		name: string;
 	};
+};
+
+export type HouseholdMember = {
+	id: string;
+	name: string;
+	role: "OWNER" | "HELPER" | "SHOPPER";
+	lastSeenAt: string;
+};
+export type MembersResponse = { members: HouseholdMember[] };
+export type RegenerateJoinCodeResponse = {
+	id: string;
+	name: string;
+	joinCode: string;
 };

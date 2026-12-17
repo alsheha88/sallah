@@ -7,7 +7,7 @@ import { generateJoinCode } from "../../lib/joinCode";
 // Constants
 import { defaultCatalog } from "../catalog/defaultCatalog";
 // Error Handlers
-import { NotFoundError } from "../../errors/AppErrors";
+import { ConflictError, NotFoundError } from "../../errors/AppErrors";
 import type { CurrentMember } from "../../types/express";
 
 export const createHouseholdService = async (data: CreateHouseholdData) => {
@@ -87,7 +87,8 @@ export const getMeService = async (member: CurrentMember) => {
 		select: {
 			id: true,
 			name: true,
-			joinCode: member.role === "OWNER",
+			// Everyone can see and share the code; only the owner can replace it.
+			joinCode: true,
 		},
 	});
 	if (!household)
@@ -108,4 +109,43 @@ export const regenerateJoinCodeService = async (member: CurrentMember) => {
 	});
 
 	return updatedHousehold;
+};
+
+// The household's active members, oldest first (the owner always comes first).
+export const getMembersService = async (member: CurrentMember) => {
+	return await prisma.member.findMany({
+		where: { householdId: member.householdId, removedAt: null },
+		select: { id: true, name: true, role: true, lastSeenAt: true },
+		orderBy: { createdAt: "asc" },
+	});
+};
+
+// The owner removes someone else. The row is kept (removedAt is set) so their
+// name stays on past trips; requireDevice then rejects their device key.
+export const removeMemberService = async (
+	member: CurrentMember,
+	memberId: string,
+) => {
+	if (memberId === member.id)
+		throw new ConflictError("You can't remove yourself");
+
+	const target = await prisma.member.findFirst({
+		where: { id: memberId, householdId: member.householdId, removedAt: null },
+		select: { id: true },
+	});
+	if (!target) throw new NotFoundError("Member not found");
+
+	await prisma.member.update({
+		where: { id: target.id },
+		data: { removedAt: new Date() },
+	});
+};
+
+// A helper or driver leaves. The owner can't (the route only allows the
+// other two roles), otherwise nobody would manage the household.
+export const leaveHouseholdService = async (member: CurrentMember) => {
+	await prisma.member.update({
+		where: { id: member.id },
+		data: { removedAt: new Date() },
+	});
 };

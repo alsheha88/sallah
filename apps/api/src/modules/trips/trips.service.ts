@@ -232,6 +232,7 @@ export const finishTripService = async (member: CurrentMember) => {
 				status: "UNAVAILABLE",
 				handledById: member.id,
 				handledAt: new Date(),
+				needsRecheck: false,
 			},
 		});
 		await tx.trip.updateMany({
@@ -243,4 +244,37 @@ export const finishTripService = async (member: CurrentMember) => {
 			},
 		});
 	});
+};
+
+// One finished trip, for the past trip screen. Same item shape as the current
+// trip, plus who finished it and when.
+export const getTripService = async (member: CurrentMember, tripId: string) => {
+	const trip = await prisma.trip.findFirst({
+		where: { id: tripId, householdId: member.householdId, status: "DONE" },
+		select: {
+			id: true,
+			createdAt: true,
+			closedAt: true,
+			createdBy: { select: { name: true } },
+			closedBy: { select: { name: true } },
+			items: {
+				select: {
+					id: true,
+					quantity: true,
+					note: true,
+					status: true,
+					createdAt: true,
+					needsRecheck: true,
+					catalogItem: {
+						select: { id: true, name: true, imageUrl: true, category: true },
+					},
+					addedBy: { select: { name: true, role: true } },
+				},
+				orderBy: { createdAt: "asc" },
+			},
+		},
+	});
+	if (!trip) throw new NotFoundError("Trip not found");
+
+	return trip;
 };

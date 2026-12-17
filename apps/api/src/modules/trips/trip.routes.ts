@@ -6,6 +6,7 @@ import {
 	finishTripController,
 	getCurrentTripController,
 	getTripHistoryController,
+	getTripController,
 	markTripItemController,
 	startTripController,
 	updateTripItemController,
@@ -24,6 +25,8 @@ const router = Router();
 
 router.get("/current", requireDevice, getCurrentTripController);
 router.get("/history", requireDevice, getTripHistoryController);
+// Registered after /current and /history so those aren't read as a trip id.
+router.get("/:tripId", requireDevice, getTripController);
 router.post(
 	"/",
 	requireDevice,

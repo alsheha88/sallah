@@ -6,6 +6,7 @@ import {
 	finishTripService,
 	getCurrentTripService,
 	getTripHistoryService,
+	getTripService,
 	markTripItemService,
 	startTripService,
 	updateTripItemService,
@@ -109,4 +110,14 @@ export const finishTripController: RequestHandler = async (req, res) => {
 	await finishTripService(member);
 
 	res.status(204).send();
+};
+
+export const getTripController: RequestHandler<{ tripId: string }> = async (
+	req,
+	res,
+) => {
+	const member = getMember(req);
+	const trip = await getTripService(member, req.params.tripId);
+
+	res.status(200).json({ trip });
 };

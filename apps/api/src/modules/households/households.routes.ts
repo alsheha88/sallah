@@ -11,6 +11,9 @@ import {
 	joinHouseholdController,
 	meController,
 	regenerateJoinCodeController,
+	getMembersController,
+	removeMemberController,
+	leaveHouseholdController,
 } from "./households.controller";
 import { requireRole } from "../../middleware/requireRole";
 import { joinLimiter } from "../../middleware/rateLimit";
@@ -31,4 +34,17 @@ router.post(
 	regenerateJoinCodeController,
 );
 router.get("/me", requireDevice, meController);
+router.get("/members", requireDevice, getMembersController);
+router.delete(
+	"/members/:memberId",
+	requireDevice,
+	requireRole("OWNER"),
+	removeMemberController,
+);
+router.post(
+	"/leave",
+	requireDevice,
+	requireRole("HELPER", "SHOPPER"),
+	leaveHouseholdController,
+);
 export default router;

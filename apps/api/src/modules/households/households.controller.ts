@@ -11,6 +11,9 @@ import {
 	getMeService,
 	joinHouseholdService,
 	regenerateJoinCodeService,
+	getMembersService,
+	removeMemberService,
+	leaveHouseholdService,
 } from "./households.service";
 import { getMember } from "../../middleware/requireDevice";
 
@@ -48,4 +51,26 @@ export const regenerateJoinCodeController: RequestHandler = async (
 	const result = await regenerateJoinCodeService(member);
 
 	res.status(200).json(result);
+};
+
+export const getMembersController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	const members = await getMembersService(member);
+
+	res.status(200).json({ members });
+};
+
+export const removeMemberController: RequestHandler<{ memberId: string }> =
+	async (req, res) => {
+		const member = getMember(req);
+		await removeMemberService(member, req.params.memberId);
+
+		res.status(204).send();
+	};
+
+export const leaveHouseholdController: RequestHandler = async (req, res) => {
+	const member = getMember(req);
+	await leaveHouseholdService(member);
+
+	res.status(204).send();
 };
