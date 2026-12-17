@@ -14,6 +14,13 @@ export default function AppLayout() {
 				}}
 			/>
 			<Stack.Screen
+				name="catalog-item"
+				options={{
+					presentation: "formSheet",
+					sheetAllowedDetents: "fitToContents",
+				}}
+			/>
+			<Stack.Screen
 				name="item-form"
 				options={{
 					presentation: "formSheet",

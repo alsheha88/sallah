@@ -3,9 +3,8 @@ import AppText from "./AppText";
 import { Camera, Minus, Plus } from "lucide-react-native";
 import { useToken } from "@/theme/useToken";
 import TextField from "./TextField";
-import { CATEGORY_LABELS } from "@/constants/categories";
-import { CATEGORIES, itemFormSchema, type ItemFormData } from "@machlah/shared";
-import Chip from "./Chip";
+import { itemFormSchema, type ItemFormData } from "@machlah/shared";
+import CategoryPicker from "./CategoryPicker";
 import Button from "./Button";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -96,35 +95,17 @@ export default function ItemForm({
 						/>
 					)}
 				/>
-				<View className="gap-2">
-					<AppText variant="label-m" className="text-content-secondary">
-						Shop section
-					</AppText>
-
-					<Controller
-						control={control}
-						name="category"
-						render={({ field, fieldState }) => (
-							<>
-								<View className="flex-row flex-wrap gap-2">
-									{CATEGORIES.map((item) => (
-										<Chip
-											key={item}
-											label={CATEGORY_LABELS[item]}
-											selected={field.value === item}
-											onPress={() => field.onChange(item)}
-										/>
-									))}
-								</View>
-								{fieldState.error?.message && (
-									<AppText variant="caption" className="text-status-danger-fg">
-										{fieldState.error.message}
-									</AppText>
-								)}
-							</>
-						)}
-					/>
-				</View>
+				<Controller
+					control={control}
+					name="category"
+					render={({ field, fieldState }) => (
+						<CategoryPicker
+							value={field.value}
+							onChange={field.onChange}
+							error={fieldState.error?.message}
+						/>
+					)}
+				/>
 				{errorMessage && (
 					<AppText variant="caption" className="text-status-danger-fg">
 						{errorMessage}

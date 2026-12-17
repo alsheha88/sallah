@@ -45,7 +45,7 @@ export default function ItemFormScreen() {
 			}
 		: { name: name ?? "", quantity: 1, note: "" };
 	const isSubmitting = isEdit ? isEditing : isAdding;
-	const formHeader = isEdit ? "Shop section" : "New Item";
+	const formHeader = isEdit ? "Edit item" : "New item";
 	const submitLabel = isEdit ? "Save" : "Add to list";
 	const errorMessage = isEdit ? editError?.message : addError?.message;
 	return (

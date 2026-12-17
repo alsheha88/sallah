@@ -14,9 +14,11 @@ import { cn } from "@/lib/cn";
 import { CATEGORIES, Category } from "@machlah/shared";
 import { ShoppingBasket } from "lucide-react-native";
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import { FlatList, Pressable, ScrollView, View } from "react-native";
 
 export default function Items() {
+	const router = useRouter();
 	const [view, setView] = useState<"usual" | "all">("usual");
 	const [category, setCategory] = useState<Category | null>(null);
 
@@ -44,6 +46,8 @@ export default function Items() {
 		currentTrip?.trip?.items.map((i) => i.catalogItem.id),
 	);
 	const canAdd = !!currentTrip?.trip && role !== "SHOPPER";
+	// Editing the catalog doesn't need an open trip, only the right role.
+	const canEdit = role !== undefined && role !== "SHOPPER";
 	const subtitle = canAdd
 		? "Tap + to add to the trip"
 		: role === "SHOPPER"
@@ -99,6 +103,15 @@ export default function Items() {
 						}
 						onAdd={() => mutate({ catalogItemId: item.id, quantity: 1 })}
 						isBusy={isPending && variables?.catalogItemId === item.id}
+						onLongPress={
+							canEdit
+								? () =>
+										router.push({
+											pathname: "/catalog-item",
+											params: { itemId: item.id },
+										})
+								: undefined
+						}
 					/>
 				)}
 				ListEmptyComponent={
