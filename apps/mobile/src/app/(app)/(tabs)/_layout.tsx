@@ -29,7 +29,7 @@ export default function TabsLayout() {
 				}}
 			/>
 			<Tabs.Screen
-				name="usual"
+				name="items"
 				options={{
 					title: "Items",
 					tabBarIcon: ({ focused, color, size }) => {
